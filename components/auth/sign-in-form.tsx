@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { Field } from "@/components/auth/field";
-import { GoogleIcon } from "@/components/auth/google-icon";
+import { GoogleButton } from "@/components/auth/google-button";
+import { useOAuthErrorToast } from "@/components/auth/use-oauth-error";
 import { ToastViewport, useToast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 import { emailPattern } from "@/lib/validation";
@@ -26,6 +27,9 @@ export function SignInForm() {
   const [values, setValues] = useState<SignInValues>(initialValues);
   const [errors, setErrors] = useState<SignInErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  useOAuthErrorToast(toast, "Google sign-in failed");
 
   function update<K extends keyof SignInValues>(key: K, value: SignInValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -101,12 +105,32 @@ export function SignInForm() {
     });
   }
 
-  function handleGoogleSignIn() {
-    toast({
-      title: "Google sign-in is coming soon",
-      description: "Google OAuth will be connected with Better Auth.",
-      variant: "info",
-    });
+  async function handleGoogleSignIn() {
+    setGoogleLoading(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/",
+        errorCallbackURL: "/sign-in",
+      });
+
+      if (error) {
+        setGoogleLoading(false);
+        toast({
+          title: "Google sign-in unavailable",
+          description: error.message ?? "Google sign-in is not configured yet.",
+          variant: "info",
+        });
+      }
+    } catch {
+      setGoogleLoading(false);
+      toast({
+        title: "Something went wrong",
+        description: "Please check your connection and try again.",
+        variant: "info",
+      });
+    }
   }
 
   return (
@@ -167,14 +191,12 @@ export function SignInForm() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <button
-        type="button"
+      <GoogleButton
+        label="Continue with Google"
+        loadingLabel="Redirecting to Google..."
+        loading={googleLoading}
         onClick={handleGoogleSignIn}
-        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-      >
-        <GoogleIcon className="size-4" />
-        Continue with Google
-      </button>
+      />
 
       <p className="text-center text-sm text-slate-500">
         New to HealthHelp?{" "}

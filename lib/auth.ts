@@ -12,6 +12,16 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
     },
+    account: {
+        accountLinking: {
+            enabled: true,
+            trustedProviders: ["google"],
+            // Email verification is not configured yet, so local email/password
+            // accounts start with emailVerified: false. Remove this once
+            // verification emails are sent on sign-up.
+            requireLocalEmailVerified: false,
+        },
+    },
     socialProviders: {
         ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
             ? {

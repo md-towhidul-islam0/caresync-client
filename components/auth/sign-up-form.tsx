@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, LoaderCircle, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
 import { Field } from "@/components/auth/field";
-import { GoogleIcon } from "@/components/auth/google-icon";
+import { GoogleButton } from "@/components/auth/google-button";
 import { ImageUpload } from "@/components/auth/image-upload";
+import { useOAuthErrorToast } from "@/components/auth/use-oauth-error";
 import { ToastViewport, useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { emailPattern, getPasswordError, phonePattern } from "@/lib/validation";
@@ -57,6 +58,8 @@ export function SignUpForm() {
   const [errors, setErrors] = useState<SignUpErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+
+  useOAuthErrorToast(toast, "Google sign-up failed");
 
   // Release the local preview URL when it is replaced or the form unmounts.
   useEffect(() => {
@@ -354,19 +357,12 @@ export function SignUpForm() {
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <button
-        type="button"
+      <GoogleButton
+        label="Sign up with Google"
+        loadingLabel="Redirecting to Google..."
+        loading={googleLoading}
         onClick={handleGoogleSignUp}
-        disabled={googleLoading}
-        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-70"
-      >
-        {googleLoading ? (
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <GoogleIcon className="size-4" />
-        )}
-        {googleLoading ? "Redirecting to Google..." : "Sign up with Google"}
-      </button>
+      />
 
       <p className="text-center text-xs leading-relaxed text-slate-400">
         By creating an account you agree to the HealthHelp Terms of Service and Privacy Policy.
