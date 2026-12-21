@@ -1,0 +1,212 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Info, Mail, Menu, MessageCircle, Phone, X } from "lucide-react";
+import logo from "@/image/HealthHelp Caring Heart Logo.png";
+
+const mainLinks = [
+  { label: "Home", href: "/" },
+  { label: "Find Specialists", href: "/specialists" },
+  { label: "Departments", href: "/departments" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "AI Health Assistant", href: "/ai-health-assistant" },
+];
+
+const secondaryLinks = [
+  { label: "About", href: "/about", icon: Info },
+  { label: "Contact", href: "/contact", icon: MessageCircle },
+];
+
+function isActive(pathname: string, href: string) {
+  if (href.includes("#")) return false;
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+
+  const closeMenu = () => setOpenPath(null);
+
+  return (
+    <header className="sticky top-0 z-50 bg-white">
+      {/* Top bar */}
+      <div className="hidden border-b border-slate-100 md:block">
+        <div className="flex h-9  items-center justify-between px-4 text-xs text-slate-500 sm:px-6 lg:px-10 xl:px-16">
+          <div className="flex items-center gap-6">
+            <a
+              href="tel:+8801893727352"
+              className="flex items-center gap-1.5 transition-colors hover:text-blue-600"
+            >
+              <Phone className="size-3.5 text-teal-600" aria-hidden="true" />
+              +880 1893727352
+            </a>
+            <a
+              href="mailto:contact@healthhelp.com.bd"
+              className="flex items-center gap-1.5 transition-colors hover:text-blue-600"
+            >
+              <Mail className="size-3.5 text-teal-600" aria-hidden="true" />
+              contact@healthhelp.com.bd
+            </a>
+          </div>
+
+          <div className="flex items-center gap-6">
+            {secondaryLinks.map(({ label, href, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(pathname, href) ? "page" : undefined}
+                className={`flex items-center gap-1.5 transition-colors hover:text-blue-600 ${
+                  isActive(pathname, href) ? "font-medium text-blue-600" : ""
+                }`}
+              >
+                <Icon className="size-3.5 text-teal-600" aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main navbar */}
+      <div className="border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <nav
+          aria-label="Primary navigation"
+          className="flex h-20 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-16"
+        >
+          <Link href="/" aria-label="HealthHelp home" className="shrink-0" onClick={closeMenu}>
+            <span className="relative block h-10 w-40 overflow-hidden sm:h-11 sm:w-44">
+              <Image
+                src={logo}
+                alt="HealthHelp"
+                fill
+                loading="eager"
+                sizes="176px"
+                className="object-cover object-[50%_44%]"
+              />
+            </span>
+          </Link>
+
+          <div className="hidden items-center gap-7 xl:flex">
+            {mainLinks.map(({ label, href }) => {
+              const active = isActive(pathname, href);
+
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative py-1 text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-blue-600 after:transition-transform after:duration-200 hover:text-blue-600 hover:after:scale-x-100 ${
+                    active ? "text-blue-600 after:scale-x-100" : "text-slate-700"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="hidden items-center gap-2 xl:flex">
+            <Link
+              href="/sign-in"
+              className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/sign-up"
+              className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md"
+            >
+              Get Started
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpenPath(open ? null : pathname)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="inline-flex size-10 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600 xl:hidden"
+          >
+            {open ? (
+              <X className="size-6" aria-hidden="true" />
+            ) : (
+              <Menu className="size-6" aria-hidden="true" />
+            )}
+          </button>
+        </nav>
+
+        {/* Mobile menu */}
+        {open && (
+          <div
+            id="mobile-menu"
+            className="animate-in fade-in-0 slide-in-from-top-2 border-t border-slate-100 bg-white duration-200 xl:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="w-full px-4 py-4 sm:px-6 lg:px-10 xl:px-16">
+              <div className="flex flex-col gap-1">
+                {[...mainLinks, ...secondaryLinks].map(({ label, href }) => {
+                  const active = isActive(pathname, href);
+
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={closeMenu}
+                      aria-current={active ? "page" : undefined}
+                      className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                        active
+                          ? "bg-blue-50 text-blue-600"
+                          : "text-slate-700 hover:bg-slate-50 hover:text-blue-600"
+                      }`}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                <Link
+                  href="/sign-in"
+                  onClick={closeMenu}
+                  className="rounded-full border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/sign-up"
+                  onClick={closeMenu}
+                  className="rounded-full bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  Get Started
+                </Link>
+              </div>
+
+              <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <a
+                  href="tel:+8801969908181"
+                  className="flex items-center gap-2 transition-colors hover:text-blue-600"
+                >
+                  <Phone className="size-3.5 text-teal-600" aria-hidden="true" />
+                  +880 1969-908181
+                </a>
+                <a
+                  href="mailto:contact@healthhelp.com.bd"
+                  className="flex items-center gap-2 transition-colors hover:text-blue-600"
+                >
+                  <Mail className="size-3.5 text-teal-600" aria-hidden="true" />
+                  contact@healthhelp.com.bd
+                </a>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
