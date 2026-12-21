@@ -46,10 +46,10 @@ const contactDetails = [
 ];
 
 const footerLinkClass =
-  "rounded-sm text-sm text-slate-500 underline-offset-4 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "rounded-sm text-sm text-slate-500 underline-offset-4 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:text-teal-400";
 
 const bottomLinkClass =
-  "rounded-sm underline-offset-4 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "rounded-sm underline-offset-4 transition-colors hover:text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-400 dark:hover:text-teal-400";
 
 function FooterColumn({
   title,
@@ -76,7 +76,7 @@ function FooterColumn({
 
 export function Footer() {
   return (
-    <footer className="mt-auto w-full border-t border-slate-200 bg-slate-50">
+    <footer className="mt-auto w-full border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
       <div className="w-full px-4 py-12 sm:px-6 sm:py-14 lg:px-10 xl:px-16">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10 xl:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_minmax(0,1.15fr)] xl:gap-x-12">
           <div className="sm:col-span-2 lg:col-span-4 xl:col-span-1">
@@ -96,10 +96,10 @@ export function Footer() {
               </span>
             </Link>
 
-            <p className="mt-4 text-sm font-semibold text-teal-700">
+            <p className="mt-4 text-sm font-semibold text-teal-700 dark:text-teal-400">
               Your Health, Our Priority
             </p>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               HealthHelp connects you with verified medical specialists for in-person and online
               consultations, making quality care simpler and easier to reach.
             </p>
@@ -114,7 +114,7 @@ export function Footer() {
                       rel="noopener noreferrer"
                       aria-label={`${label} (opens in a new tab)`}
                       title={label}
-                      className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-teal-500/40 dark:hover:bg-slate-800 dark:hover:text-teal-400"
                     >
                       <Icon className="size-4" />
                     </a>

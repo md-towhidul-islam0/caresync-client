@@ -126,7 +126,7 @@ const CLINICAL_STANDARDS: ClinicalStandard[] = [
 
 export default function AboutPage() {
   return (
-    <main className="flex-1 bg-white">
+    <main className="flex-1 bg-white dark:bg-slate-950">
       {/* Hero Section */}
       <section
         aria-labelledby="about-hero-heading"

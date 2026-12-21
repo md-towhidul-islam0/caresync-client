@@ -118,7 +118,7 @@ export function TrustMetrics() {
     <section
       id="trust-metrics"
       aria-labelledby="trust-metrics-heading"
-      className="relative isolate overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:py-24"
+      className="relative isolate overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:py-24 dark:bg-slate-900"
     >
       {/* Soft ambient glows matching the Specialties section */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -133,11 +133,11 @@ export function TrustMetrics() {
           </p>
           <h2
             id="trust-metrics-heading"
-            className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem]"
+            className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem] dark:text-white"
           >
             Trust Metrics &amp; Patient Feedback
           </h2>
-          <p className="mt-3 text-xs font-medium text-slate-500">
+          <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
             Sample platform metrics &amp; demo patient reviews
           </p>
         </header>
@@ -176,7 +176,7 @@ export function TrustMetrics() {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <div className="relative overflow-hidden rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] sm:p-8 lg:p-10">
+          <div className="relative overflow-hidden rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] sm:p-8 lg:p-10 dark:bg-slate-950 dark:ring-slate-800">
             <Quote
               aria-hidden="true"
               className="absolute top-6 right-6 size-10 text-teal-100 sm:size-12"
@@ -200,7 +200,7 @@ export function TrustMetrics() {
               </div>
 
               {/* Quote */}
-              <blockquote className="mt-4 text-base leading-7 font-medium text-slate-700 sm:text-lg sm:leading-8">
+              <blockquote className="mt-4 text-base leading-7 font-medium text-slate-700 sm:text-lg sm:leading-8 dark:text-slate-200">
                 &ldquo;{active.quote}&rdquo;
               </blockquote>
 
@@ -214,8 +214,8 @@ export function TrustMetrics() {
                     {active.initials}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-blue-900">{active.name}</p>
-                    <p className="text-xs text-slate-500">{active.role}</p>
+                    <p className="text-sm font-bold text-blue-900 dark:text-white">{active.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{active.role}</p>
                   </div>
                 </div>
 

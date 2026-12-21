@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -18,11 +19,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={geist.variable}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-slate-900 antialiased">
-        <Navbar />
-        {children}
-        <Footer />
+    <html lang="en" className={geist.variable} suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+        <ThemeProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

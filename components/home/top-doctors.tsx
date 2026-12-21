@@ -38,13 +38,13 @@ export function TopDoctors() {
     <section
       id="top-doctors"
       aria-labelledby="top-doctors-heading"
-      className="relative scroll-mt-20 bg-white py-16 sm:py-20 lg:scroll-mt-28 lg:py-24"
+      className="relative scroll-mt-20 bg-white py-16 sm:py-20 lg:scroll-mt-28 lg:py-24 dark:bg-slate-950"
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
         <header className="text-center">
           <h2
             id="top-doctors-heading"
-            className="text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem]"
+            className="text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem] dark:text-white"
           >
             Top Searched Doctors
           </h2>

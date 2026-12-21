@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="flex-1 bg-white">
+    <main className="flex-1 bg-white dark:bg-slate-950">
       {/* Hero Section */}
       <section
         aria-labelledby="contact-hero-heading"

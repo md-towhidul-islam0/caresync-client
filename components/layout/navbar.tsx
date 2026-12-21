@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Phone, Settings, X } from "lucide-react";
 import logo from "@/image/HealthHelp Caring Heart Logo.png";
 import { getRoleLink, UserAvatar, UserMenu } from "@/components/layout/user-menu";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 
 const mainLinks = [
@@ -46,10 +47,10 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white">
+    <header className="sticky top-0 z-50 bg-white dark:bg-slate-950">
       {/* Top bar */}
-      <div className="hidden border-b border-slate-100 md:block">
-        <div className="flex h-9  items-center justify-between px-4 text-xs text-slate-500 sm:px-6 lg:px-10 xl:px-16">
+      <div className="hidden border-b border-slate-100 dark:border-slate-800 md:block">
+        <div className="flex h-9  items-center justify-between px-4 text-xs text-slate-500 dark:text-slate-400 sm:px-6 lg:px-10 xl:px-16">
           <div className="flex items-center gap-6">
             <a
               href="tel:+8801893727352"
@@ -86,7 +87,7 @@ export function Navbar() {
       </div>
 
       {/* Main navbar */}
-      <div className="border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+      <div className="border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:border-slate-800 dark:bg-slate-950/95 dark:supports-[backdrop-filter]:bg-slate-950/80">
         <nav
           aria-label="Primary navigation"
           className="flex h-20 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-16"
@@ -114,7 +115,7 @@ export function Navbar() {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={`relative py-1 text-sm font-medium transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-blue-600 after:transition-transform after:duration-200 hover:text-blue-600 hover:after:scale-x-100 ${
-                    active ? "text-blue-600 after:scale-x-100" : "text-slate-700"
+                    active ? "text-blue-600 after:scale-x-100 dark:text-teal-400" : "text-slate-700 dark:text-slate-200"
                   }`}
                 >
                   {label}
@@ -122,57 +123,59 @@ export function Navbar() {
               );
             })}
           </div>
-          {isPending ? (
-            <div className="hidden h-10 w-36 animate-pulse rounded-full bg-slate-100 xl:block" aria-hidden="true" />
-          ) : session ? (
-            <div className="hidden xl:block">
-              <UserMenu
-                name={session.user.name}
-                email={session.user.email}
-                image={session.user.image}
-                role={session.user.role}
-                onSignOut={handleSignOut}
-              />
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 xl:flex">
-              <Link
-                href="/sign-in"
-                className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/sign-up"
-                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md"
-              >
-                Get Started
-              </Link>
-            </div>
-          )}
-        
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            {isPending ? (
+              <div className="hidden h-10 w-36 animate-pulse rounded-full bg-slate-100 dark:bg-slate-800 xl:block" aria-hidden="true" />
+            ) : session ? (
+              <div className="hidden xl:block">
+                <UserMenu
+                  name={session.user.name}
+                  email={session.user.email}
+                  image={session.user.image}
+                  role={session.user.role}
+                  onSignOut={handleSignOut}
+                />
+              </div>
+            ) : (
+              <div className="hidden items-center gap-2 xl:flex">
+                <Link
+                  href="/sign-in"
+                  className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-teal-400"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md"
+                >
+                  Get Started
+                </Link>
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={() => setOpenPath(open ? null : pathname)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="inline-flex size-10 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600 xl:hidden"
-          >
+            <button
+              type="button"
+              onClick={() => setOpenPath(open ? null : pathname)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="inline-flex size-10 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 xl:hidden"
+            >
             {open ? (
               <X className="size-6" aria-hidden="true" />
             ) : (
               <Menu className="size-6" aria-hidden="true" />
             )}
           </button>
+          </div>
         </nav>
 
         {/* Mobile menu */}
         {open && (
           <div
             id="mobile-menu"
-            className="animate-in fade-in-0 slide-in-from-top-2 border-t border-slate-100 bg-white duration-200 xl:hidden"
+            className="animate-in fade-in-0 slide-in-from-top-2 border-t border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-950 duration-200 xl:hidden"
           >
             <nav aria-label="Mobile navigation" className="w-full px-4 py-4 sm:px-6 lg:px-10 xl:px-16">
               <div className="flex flex-col gap-1">

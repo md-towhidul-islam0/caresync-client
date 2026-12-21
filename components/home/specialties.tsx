@@ -32,7 +32,7 @@ export function Specialties() {
     <section
       id="specialties"
       aria-labelledby="specialties-heading"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:scroll-mt-28 lg:py-24"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:scroll-mt-28 lg:py-24 dark:bg-slate-900"
     >
       {/* Soft ambient glows keep the flat reference background feeling airy. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -44,7 +44,7 @@ export function Specialties() {
         <header className="text-center">
           <h2
             id="specialties-heading"
-            className="text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem]"
+            className="text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem] dark:text-white"
           >
             View Doctors by Specialties
           </h2>

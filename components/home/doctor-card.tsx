@@ -44,8 +44,8 @@ type DoctorDetailItemProps = {
 function DoctorDetailItem({ label, value }: DoctorDetailItemProps) {
   return (
     <div>
-      <dt className="text-xs leading-5 text-slate-400">{label}</dt>
-      <dd className="text-[13px] leading-[1.4] text-slate-600">{value}</dd>
+      <dt className="text-xs leading-5 text-slate-400 dark:text-slate-400">{label}</dt>
+      <dd className="text-[13px] leading-[1.4] text-slate-600 dark:text-slate-300">{value}</dd>
     </div>
   );
 }
@@ -57,15 +57,15 @@ export function DoctorCard({ doctor }: { doctor: TopDoctor }) {
   return (
     <Link
       href={`/specialists/${id}`}
-      className="group flex h-full items-center gap-4 rounded-md bg-white p-5 text-left shadow-[2px_4px_14px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:-translate-y-1 focus-visible:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 sm:gap-6 sm:p-6"
+      className="group flex h-full items-center gap-4 rounded-md bg-white p-5 text-left shadow-[2px_4px_14px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:-translate-y-1 focus-visible:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 sm:gap-6 sm:p-6 dark:bg-slate-900 dark:ring-slate-800"
     >
       <DoctorAvatar name={name} image={image} />
 
       <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] leading-snug font-bold tracking-tight text-teal-600 uppercase transition-colors duration-300 group-hover:text-blue-800 group-focus-visible:text-blue-800 motion-reduce:transition-none sm:text-base">
+        <h3 className="text-[15px] leading-snug font-bold tracking-tight text-teal-600 uppercase transition-colors duration-300 group-hover:text-blue-800 group-focus-visible:text-blue-800 motion-reduce:transition-none sm:text-base dark:text-teal-400 dark:group-hover:text-teal-300">
           {name}
         </h3>
-        <p className="mt-0.5 text-[13px] leading-5 text-slate-600">{qualifications}</p>
+        <p className="mt-0.5 text-[13px] leading-5 text-slate-600 dark:text-slate-300">{qualifications}</p>
 
         <dl className="mt-3 space-y-2">
           <DoctorDetailItem label="Specialties:" value={specialtyName} />

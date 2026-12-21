@@ -18,7 +18,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative isolate overflow-hidden bg-white pb-14 sm:pb-16 lg:pb-20"
+      className="relative isolate overflow-hidden bg-white pb-14 sm:pb-16 lg:pb-20 dark:bg-slate-950"
     >
       {/* Hero banner */}
       <div className="relative overflow-hidden">
