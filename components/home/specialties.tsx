@@ -1,8 +1,33 @@
-import Link from "next/link";
-import { specialties } from "@/lib/specialties";
-import { SpecialtyCard } from "@/components/home/specialty-card";
+"use client";
 
+import Link from "next/link";
+import { Stethoscope } from "lucide-react";
+import { SectionMessage } from "@/components/home/section-message";
+import { SpecialtyCard } from "@/components/home/specialty-card";
+import { useApi } from "@/hooks/use-api";
+import type { Specialty } from "@/lib/specialties";
+
+const SPECIALTIES_URL = "/api/specialties";
+const SKELETON_COUNT = 8;
+
+const GRID_CLASS =
+  "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4 lg:gap-6";
+
+function SpecialtyCardSkeleton() {
+  return (
+    <div className="flex h-full min-h-[14.5rem] animate-pulse flex-col items-center rounded-xs bg-white px-5 py-8 shadow-[3px_5px_14px_rgba(15,23,42,0.08)] motion-reduce:animate-none lg:py-9">
+      <span className="mb-5 block size-18 shrink-0 rounded-full bg-slate-100" />
+      <span className="block h-5 w-32 rounded bg-slate-100" />
+      <span className="mt-4 block h-3 w-full max-w-[15rem] rounded bg-slate-100" />
+      <span className="mt-2 block h-3 w-4/5 max-w-[12rem] rounded bg-slate-100" />
+    </div>
+  );
+}
+
+/** "View Doctors by Specialties" — specialties and live doctor counts fetched from MongoDB via the API. */
 export function Specialties() {
+  const { state, retry } = useApi<Specialty[]>(SPECIALTIES_URL);
+
   return (
     <section
       id="specialties"
@@ -28,24 +53,52 @@ export function Specialties() {
           </p>
         </header>
 
-        <ul
-          role="list"
-          className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-12 lg:auto-rows-fr lg:grid-cols-4 lg:gap-6"
-        >
-          {specialties.map((specialty) => (
-            <li key={specialty.slug} className="h-full">
-              <SpecialtyCard specialty={specialty} />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-10 lg:mt-12">
+          {state.status === "loading" ? (
+            <div role="status" aria-live="polite">
+              <span className="sr-only">Loading specialties…</span>
+              <ul aria-hidden="true" className={GRID_CLASS}>
+                {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                  <li key={index} className="h-full">
+                    <SpecialtyCardSkeleton />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : state.status === "error" ? (
+            <SectionMessage
+              tone="error"
+              title="Unable to load specialties"
+              description={state.message}
+              onRetry={retry}
+            />
+          ) : state.data.length === 0 ? (
+            <SectionMessage
+              tone="empty"
+              icon={Stethoscope}
+              title="No specialties to show yet"
+              description="Specialties will appear here as soon as they are added to the catalog."
+            />
+          ) : (
+            <>
+              <ul role="list" className={GRID_CLASS}>
+                {state.data.map((specialty) => (
+                  <li key={specialty.slug} className="h-full">
+                    <SpecialtyCard specialty={specialty} />
+                  </li>
+                ))}
+              </ul>
 
-        <div className="mt-10 flex justify-center lg:mt-12">
-          <Link
-            href="/specialists"
-            className="inline-flex h-11 items-center justify-center rounded-xs bg-teal-600 px-6 text-sm font-semibold text-white shadow-[2px_4px_10px_rgba(13,148,136,0.28)] transition-[translate,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:bg-teal-700 hover:shadow-[2px_10px_20px_rgba(13,148,136,0.32)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:text-[15px]"
-          >
-            View All
-          </Link>
+              <div className="mt-10 flex justify-center lg:mt-12">
+                <Link
+                  href="/specialists"
+                  className="inline-flex h-11 items-center justify-center rounded-xs bg-teal-600 px-6 text-sm font-semibold text-white shadow-[2px_4px_10px_rgba(13,148,136,0.28)] transition-[translate,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:bg-teal-700 hover:shadow-[2px_10px_20px_rgba(13,148,136,0.32)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:text-[15px]"
+                >
+                  View All
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

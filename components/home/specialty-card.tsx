@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Specialty } from "@/lib/specialties";
+import { SpecialtyGlyph, type Specialty } from "@/lib/specialties";
 
 export function SpecialtyCard({ specialty }: { specialty: Specialty }) {
-  const { name, slug, doctorCount, description, icon: Icon } = specialty;
+  const { name, slug, doctorCount, description, icon } = specialty;
 
   return (
     <Link
@@ -13,7 +13,8 @@ export function SpecialtyCard({ specialty }: { specialty: Specialty }) {
         aria-hidden="true"
         className="mb-4 flex size-18 shrink-0 items-center justify-center rounded-full transition-colors duration-300 group-hover:bg-white/10 group-focus-visible:bg-white/10 lg:mb-5"
       >
-        <Icon
+        <SpecialtyGlyph
+          icon={icon}
           strokeWidth={1.3}
           className="size-12 text-blue-700/80 transition-[color,scale] duration-300 group-hover:scale-105 group-hover:text-teal-300 group-focus-visible:scale-105 group-focus-visible:text-teal-300"
         />

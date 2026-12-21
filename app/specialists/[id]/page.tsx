@@ -1,0 +1,216 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  ChevronRight,
+  MapPin,
+  Wallet,
+} from "lucide-react";
+import { getDoctorById } from "@/lib/catalog";
+import { SpecialtyGlyph } from "@/lib/specialties";
+
+export const dynamic = "force-dynamic";
+
+type DoctorPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+const TITLES = /^(?:(?:assoc\.?|assistant|associate|prof\.?|professor|dr\.?|doctor)\s+)+/i;
+
+function initialsOf(name: string) {
+  const parts = name.replace(TITLES, "").split(/\s+/).filter(Boolean);
+  const words = parts.length > 1 ? parts : name.split(/\s+/).filter(Boolean);
+  return words
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export async function generateMetadata({ params }: DoctorPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const doctor = await getDoctorById(id);
+
+  if (!doctor) {
+    return { title: "Doctor not found | HealthHelp" };
+  }
+
+  return {
+    title: `${doctor.name} | HealthHelp`,
+    description: `${doctor.name} is a ${doctor.specialtyName} at ${doctor.workplace}, ${doctor.workingArea}. Qualifications: ${doctor.qualifications}.`,
+  };
+}
+
+export default async function DoctorProfilePage({ params }: DoctorPageProps) {
+  const { id } = await params;
+  const doctor = await getDoctorById(id);
+
+  if (!doctor) notFound();
+
+  const facts = [
+    {
+      label: "Specialty",
+      value: doctor.specialtyName,
+      icon: (
+        <SpecialtyGlyph icon={doctor.specialtyIcon} className="size-5" strokeWidth={1.7} />
+      ),
+    },
+    {
+      label: "Working in",
+      value: doctor.workplace,
+      icon: <Building2 className="size-5" strokeWidth={1.7} aria-hidden="true" />,
+    },
+    {
+      label: "Working area",
+      value: doctor.workingArea,
+      icon: <MapPin className="size-5" strokeWidth={1.7} aria-hidden="true" />,
+    },
+  ];
+
+  return (
+    <main className="flex-1 bg-[#edf8fa]">
+      <section className="relative isolate overflow-hidden py-10 sm:py-14 lg:py-16">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-24 -right-24 size-96 rounded-full bg-cyan-100/70 blur-3xl" />
+          <div className="absolute -bottom-32 -left-24 size-96 rounded-full bg-teal-100/60 blur-3xl" />
+        </div>
+
+        <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 sm:text-sm">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li>
+                <Link
+                  href="/"
+                  className="rounded-sm underline-offset-4 transition-colors hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900"
+                >
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight className="size-3.5 text-slate-400" />
+              </li>
+              <li>
+                <Link
+                  href="/specialists"
+                  className="rounded-sm underline-offset-4 transition-colors hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900"
+                >
+                  Find Doctors
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <ChevronRight className="size-3.5 text-slate-400" />
+              </li>
+              <li aria-current="page" className="max-w-[16rem] truncate font-medium text-slate-700 sm:max-w-xs">
+                {doctor.name}
+              </li>
+            </ol>
+          </nav>
+
+          <article className="mt-6 rounded-2xl bg-white p-6 shadow-[2px_8px_30px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] sm:p-8 lg:p-10">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
+              <div className="relative mx-auto size-32 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 shadow-[0_10px_24px_-12px_rgba(15,23,42,0.35)] sm:mx-0 sm:size-40 lg:size-44">
+                {doctor.image ? (
+                  <Image
+                    src={doctor.image}
+                    alt={`Portrait of ${doctor.name}`}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 176px, (min-width: 640px) 160px, 128px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-full items-center justify-center bg-linear-to-br from-teal-50 to-blue-100 text-3xl font-bold text-blue-900 sm:text-4xl"
+                  >
+                    {initialsOf(doctor.name)}
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 ring-1 ring-teal-600/15">
+                  <BadgeCheck className="size-3.5" aria-hidden="true" />
+                  Verified specialist
+                </span>
+
+                <h1 className="mt-3 text-2xl leading-tight font-extrabold tracking-tight break-words text-blue-900 sm:text-3xl lg:text-[2.125rem]">
+                  {doctor.name}
+                </h1>
+                <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
+                  {doctor.qualifications}
+                </p>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700">
+                  <SpecialtyGlyph icon={doctor.specialtyIcon} className="size-4" strokeWidth={1.8} />
+                  {doctor.specialtyName}
+                </p>
+
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5 sm:justify-start">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 ring-1 ring-slate-200 sm:text-sm">
+                    <Briefcase className="size-4 text-teal-600" aria-hidden="true" />
+                    {doctor.experienceYears} years of experience
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 ring-1 ring-slate-200 sm:text-sm">
+                    <Wallet className="size-4 text-teal-600" aria-hidden="true" />
+                    ৳{doctor.consultationFee.toLocaleString("en-US")} consultation fee
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {doctor.bio ? (
+              <div className="mt-7 border-t border-slate-100 pt-6 sm:mt-8">
+                <h2 className="text-base font-bold text-blue-900">About {doctor.name}</h2>
+                <p className="mt-2.5 max-w-3xl text-sm leading-7 text-slate-600 sm:text-[15px]">
+                  {doctor.bio}
+                </p>
+              </div>
+            ) : null}
+          </article>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {facts.map(({ label, value, icon }) => (
+              <div
+                key={label}
+                className="flex items-start gap-3.5 rounded-xl bg-white p-5 shadow-[2px_4px_16px_rgba(15,23,42,0.07)] ring-1 ring-slate-900/[0.04]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700"
+                >
+                  {icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-400">{label}</p>
+                  <p className="mt-0.5 text-sm leading-6 font-semibold break-words text-slate-800">
+                    {value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-col-reverse items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Back to Home
+            </Link>
+            <Link
+              href="/specialists"
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-600 px-6 text-sm font-semibold text-white shadow-[2px_4px_12px_rgba(13,148,136,0.28)] transition-[translate,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:bg-teal-700 hover:shadow-[2px_10px_20px_rgba(13,148,136,0.32)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              Find Another Doctor
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
