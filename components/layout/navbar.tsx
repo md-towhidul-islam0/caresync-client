@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Info, Mail, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Phone, Settings, X } from "lucide-react";
 import logo from "@/image/HealthHelp Caring Heart Logo.png";
+import { getRoleLink, UserAvatar, UserMenu } from "@/components/layout/user-menu";
+import { authClient } from "@/lib/auth-client";
 
 const mainLinks = [
   { label: "Home", href: "/" },
@@ -27,10 +29,21 @@ function isActive(pathname: string, href: string) {
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
+  const { data: session, isPending } = authClient.useSession();
+  const roleLink = getRoleLink(session?.user.role);
+  const RoleIcon = roleLink.icon;
 
   const closeMenu = () => setOpenPath(null);
+
+  async function handleSignOut() {
+    closeMenu();
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-white">
@@ -109,21 +122,35 @@ export function Navbar() {
               );
             })}
           </div>
-
-          <div className="hidden items-center gap-2 xl:flex">
-            <Link
-              href="/sign-in"
-              className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/sign-up"
-              className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md"
-            >
-              Get Started
-            </Link>
-          </div>
+          {isPending ? (
+            <div className="hidden h-10 w-36 animate-pulse rounded-full bg-slate-100 xl:block" aria-hidden="true" />
+          ) : session ? (
+            <div className="hidden xl:block">
+              <UserMenu
+                name={session.user.name}
+                email={session.user.email}
+                image={session.user.image}
+                role={session.user.role}
+                onSignOut={handleSignOut}
+              />
+            </div>
+          ) : (
+            <div className="hidden items-center gap-2 xl:flex">
+              <Link
+                href="/sign-in"
+                className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-blue-600"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/sign-up"
+                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md"
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
+        
 
           <button
             type="button"
@@ -170,22 +197,71 @@ export function Navbar() {
                 })}
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-                <Link
-                  href="/sign-in"
-                  onClick={closeMenu}
-                  className="rounded-full border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/sign-up"
-                  onClick={closeMenu}
-                  className="rounded-full bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-                >
-                  Get Started
-                </Link>
-              </div>
+              {session ? (
+                <div className="mt-3 border-t border-slate-100 pt-4">
+                  <div className="flex items-center gap-3 px-3 pb-3">
+                    <UserAvatar name={session.user.name} image={session.user.image} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900">
+                        {session.user.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">{session.user.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <Link
+                      href="/dashboard"
+                      onClick={closeMenu}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-600"
+                    >
+                      <LayoutDashboard className="size-4 text-slate-400" aria-hidden="true" />
+                      Dashboard
+                    </Link>
+                    <Link
+                      href={roleLink.href}
+                      onClick={closeMenu}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-600"
+                    >
+                      <RoleIcon className="size-4 text-slate-400" aria-hidden="true" />
+                      {roleLink.label}
+                    </Link>
+                    <Link
+                      href="/profile"
+                      onClick={closeMenu}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-blue-600"
+                    >
+                      <Settings className="size-4 text-slate-400" aria-hidden="true" />
+                      Profile settings
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                    >
+                      <LogOut className="size-4" aria-hidden="true" />
+                      Log out
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                  <Link
+                    href="/sign-in"
+                    onClick={closeMenu}
+                    className="rounded-full border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={closeMenu}
+                    className="rounded-full bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                  >
+                    Get Started
+                  </Link>
+                </div>
+              )}
 
               <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
                 <a

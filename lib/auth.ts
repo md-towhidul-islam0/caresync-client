@@ -1,0 +1,31 @@
+import { betterAuth } from "better-auth";
+import { MongoClient } from "mongodb";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+
+const client = new MongoClient(process.env.MONGODB_ULI ?? "mongodb://localhost:27017/healthhelp");
+const db = client.db('HealthHelp');
+
+export const auth = betterAuth({
+    database: mongodbAdapter(db, {
+        client,
+    }),
+    emailAndPassword: {
+        enabled: true,
+    },
+    socialProviders: {
+        ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+            ? {
+                  google: {
+                      clientId: process.env.GOOGLE_CLIENT_ID,
+                      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+                  },
+              }
+            : {}),
+    },
+    user: {
+        additionalFields: {
+            role: { type: "string", required: true, defaultValue: "patient" },
+            phone: { type: "string", required: false },
+        },
+    },
+});
