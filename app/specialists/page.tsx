@@ -34,6 +34,7 @@ const SPECIALTY_ALIASES: Record<string, string> = {
 type SpecialistsPageProps = {
   searchParams: Promise<{
     q?: string | string[];
+    division?: string | string[];
     specialty?: string | string[];
     page?: string | string[];
   }>;
@@ -95,7 +96,8 @@ const paginationButtonClass =
 
 export default async function SpecialistsPage({ searchParams }: SpecialistsPageProps) {
   const params = await searchParams;
-  const searchQuery = firstValue(params.q).trim().slice(0, 80);
+  const division = firstValue(params.division).trim().slice(0, 80);
+  const searchQuery = firstValue(params.q).trim().slice(0, 80) || division;
   const rawSpecialty = firstValue(params.specialty).trim().toLowerCase();
   const parsedPage = Number.parseInt(firstValue(params.page), 10);
   const requestedPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;

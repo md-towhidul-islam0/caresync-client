@@ -1,4 +1,5 @@
 import Hero from "@/components/home/hero";
+import { BangladeshDivisionMap } from "@/components/home/bangladesh-division-map";
 import { HealthcareCta } from "@/components/home/healthcare-cta";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { Specialties } from "@/components/home/specialties";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <Specialties />
       <TopDoctors />
       <HealthcareCta />
+      <BangladeshDivisionMap />
       <HowItWorks />
       <TrustMetrics />
     </>

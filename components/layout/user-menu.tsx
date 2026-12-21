@@ -11,6 +11,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
 
 export function getRoleLink(role?: string | null) {
   return role === "doctor"
@@ -43,6 +44,8 @@ export function UserAvatar({
       <img src={image} alt={name} className={cn("size-8 rounded-full object-cover", className)} />
     );
   }
+  
+
 
   return (
     <span
@@ -68,6 +71,12 @@ type UserMenuProps = {
 export function UserMenu({ name, email, image, role, onSignOut }: UserMenuProps) {
   const roleLink = getRoleLink(role);
   const RoleIcon = roleLink.icon;
+      const { 
+        data: session, 
+        isPending, //loading state
+        error, //error object
+        refetch //refetch the session
+    } = authClient.useSession() 
 
   return (
     <Menu.Root>
@@ -87,7 +96,7 @@ export function UserMenu({ name, email, image, role, onSignOut }: UserMenuProps)
 
             <Menu.Separator className="my-1.5 h-px bg-slate-100" />
 
-            <Menu.LinkItem render={<Link href="/dashboard" />} closeOnClick className={itemClass}>
+            <Menu.LinkItem render={<Link href={`/${session?.user.role}`} />} closeOnClick className={itemClass}>
               <LayoutDashboard className="size-4 text-slate-400" aria-hidden="true" />
               Dashboard
             </Menu.LinkItem>
