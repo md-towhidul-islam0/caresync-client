@@ -37,6 +37,14 @@ export function Navbar() {
   const roleLink = getRoleLink(session?.user.role);
   const RoleIcon = roleLink.icon;
 
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/doctor") ||
+    pathname.startsWith("/patient")
+  ) {
+    return null;
+  }
+
   const closeMenu = () => setOpenPath(null);
 
   async function handleSignOut() {
