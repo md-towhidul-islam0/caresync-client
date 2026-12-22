@@ -7,6 +7,8 @@ import {
   Stethoscope,
   Users,
   CreditCard,
+  CalendarClock,
+  BarChart3,
   LogOut,
   ShieldCheck,
 } from "lucide-react";
@@ -32,10 +34,22 @@ const ADMIN_NAV = [
   { href: "/admin/transactions", label: "Transactions", icon: CreditCard },
 ];
 
+const DOCTOR_NAV = [
+  { href: "/doctor", label: "Overview", icon: LayoutDashboard },
+  { href: "/doctor/schedule", label: "Schedule & Slots", icon: CalendarClock },
+  { href: "/doctor/patients", label: "My Patients", icon: Users },
+  { href: "/doctor/analytics", label: "Analytics", icon: BarChart3 },
+];
+
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = authClient.useSession();
+
+  const isDoctorRoute = pathname.startsWith("/doctor");
+  const navItems = isDoctorRoute ? DOCTOR_NAV : ADMIN_NAV;
+  const baseHref = isDoctorRoute ? "/doctor" : "/admin";
+  const consoleLabel = isDoctorRoute ? "Specialist Console" : "Admin Console";
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -48,14 +62,14 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border/60 py-3">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />}>
+            <SidebarMenuButton size="lg" render={<Link href={baseHref} />}>
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <ShieldCheck className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">HealthHelp</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  Admin Console
+                  {consoleLabel}
                 </span>
               </div>
             </SidebarMenuButton>
@@ -68,11 +82,11 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {ADMIN_NAV.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive =
-                  item.href === "/admin"
-                    ? pathname === "/admin"
+                  item.href === baseHref
+                    ? pathname === baseHref
                     : pathname.startsWith(item.href);
 
                 return (
@@ -97,7 +111,7 @@ export function AppSidebar() {
         <div className="flex items-center justify-between gap-2 px-2 py-1.5 group-data-[collapsible=icon]:justify-center">
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
             <p className="truncate text-xs font-medium">
-              {session?.user?.name ?? "Admin"}
+              {session?.user?.name ?? (isDoctorRoute ? "Specialist" : "Admin")}
             </p>
             <p className="truncate text-[11px] text-muted-foreground">
               {session?.user?.email ?? ""}
