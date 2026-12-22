@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Search,
   CheckCircle2,
@@ -13,20 +13,42 @@ import {
   Award,
 } from "lucide-react";
 import {
-  getAdminDoctors,
   type AdminDoctorRecord,
   type VerificationStatus,
 } from "@/data/admin";
+import { fetchAdminDoctors } from "@/lib/doctors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { AdminModal } from "@/components/admin/admin-modal";
 
 export default function AdminDoctorsPage() {
-  // TODO: DATABASE INTEGRATION — Fetch initial doctors from GET /api/admin/doctors (doctors collection)
-  const [doctors, setDoctors] = useState<AdminDoctorRecord[]>(() =>
-    getAdminDoctors()
-  );
+  const [doctors, setDoctors] = useState<AdminDoctorRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadDoctors() {
+      try {
+        setIsLoading(true);
+        setLoadError(null);
+        const data = await fetchAdminDoctors(controller.signal);
+        setDoctors(data);
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+        setLoadError(
+          err instanceof Error ? err.message : "Failed to load doctors."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadDoctors();
+    return () => controller.abort();
+  }, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | VerificationStatus

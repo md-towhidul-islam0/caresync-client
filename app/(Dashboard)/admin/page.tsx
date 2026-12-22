@@ -12,26 +12,23 @@ import {
   getAdminMonthlyRevenue,
   getAdminTopSpecialties,
   getAdminTransactions,
-  getAdminDoctors,
 } from "@/data/admin";
+import { fetchAdminDoctors } from "@/lib/doctors";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { StatusBadge } from "@/components/admin/status-badge";
 
-// TODO: DATABASE INTEGRATION
-// Replace all synchronous mock service calls below with server-side MongoDB queries
-// or authenticated API calls:
-// - getAdminDashboardStats() -> payments, users, appointments, doctors collections
-// - getAdminMonthlyRevenue() -> payments collection aggregation
-// - getAdminTopSpecialties() -> doctors & appointments aggregation
-// - getAdminTransactions() -> payments collection
-// - getAdminDoctors() -> doctors collection (recent pending applications)
-
-export default function AdminOverviewPage() {
+export default async function AdminOverviewPage() {
   const stats = getAdminDashboardStats();
   const monthlyRevenue = getAdminMonthlyRevenue();
   const topSpecialties = getAdminTopSpecialties();
   const recentTransactions = getAdminTransactions().slice(0, 5);
-  const recentApplications = getAdminDoctors()
+  let allDoctors: Awaited<ReturnType<typeof fetchAdminDoctors>> = [];
+  try {
+    allDoctors = await fetchAdminDoctors();
+  } catch {
+    allDoctors = [];
+  }
+  const recentApplications = allDoctors
     .filter((d) => d.verificationStatus === "pending")
     .slice(0, 4);
 

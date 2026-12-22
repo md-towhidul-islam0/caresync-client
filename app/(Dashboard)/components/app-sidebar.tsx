@@ -41,15 +41,34 @@ const DOCTOR_NAV = [
   { href: "/doctor/analytics", label: "Analytics", icon: BarChart3 },
 ];
 
+const PATIENT_NAV = [
+  { href: "/patient", label: "Overview", icon: LayoutDashboard },
+  { href: "/patient/appointments", label: "My Appointments", icon: CalendarClock },
+  { href: "/patient/payments", label: "Payment History", icon: CreditCard },
+];
+
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = authClient.useSession();
 
   const isDoctorRoute = pathname.startsWith("/doctor");
-  const navItems = isDoctorRoute ? DOCTOR_NAV : ADMIN_NAV;
-  const baseHref = isDoctorRoute ? "/doctor" : "/admin";
-  const consoleLabel = isDoctorRoute ? "Specialist Console" : "Admin Console";
+  const isPatientRoute = pathname.startsWith("/patient");
+  const navItems = isDoctorRoute
+    ? DOCTOR_NAV
+    : isPatientRoute
+      ? PATIENT_NAV
+      : ADMIN_NAV;
+  const baseHref = isDoctorRoute
+    ? "/doctor"
+    : isPatientRoute
+      ? "/patient"
+      : "/admin";
+  const consoleLabel = isDoctorRoute
+    ? "Specialist Console"
+    : isPatientRoute
+      ? "Patient Portal"
+      : "Admin Console";
 
   const handleSignOut = async () => {
     await authClient.signOut();
