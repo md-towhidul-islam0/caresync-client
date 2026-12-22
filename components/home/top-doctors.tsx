@@ -6,7 +6,8 @@ import { SectionMessage } from "@/components/home/section-message";
 import { useApi } from "@/hooks/use-api";
 import type { TopDoctor } from "@/lib/doctors";
 
-const TOP_DOCTORS_URL = "/api/doctors/top?limit=4";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const TOP_DOCTORS_URL = `${API_BASE_URL}/api/v1/doctor`;
 const SKELETON_COUNT = 4;
 
 const GRID_CLASS =
@@ -78,11 +79,15 @@ export function TopDoctors() {
             />
           ) : (
             <ul role="list" className={GRID_CLASS}>
-              {state.data.map((doctor) => (
-                <li key={doctor.id} className="h-full">
-                  <DoctorCard doctor={doctor} />
-                </li>
-              ))}
+              {state.data.slice(0, 4).map((doctor, index) => {
+                const doc = doctor as TopDoctor & { _id?: string };
+                const id = doc.id || doc._id || String(index);
+                return (
+                  <li key={id} className="h-full">
+                    <DoctorCard doctor={{ ...doc, id }} />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

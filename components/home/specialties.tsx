@@ -7,7 +7,8 @@ import { SpecialtyCard } from "@/components/home/specialty-card";
 import { useApi } from "@/hooks/use-api";
 import type { Specialty } from "@/lib/specialties";
 
-const SPECIALTIES_URL = "/api/specialties";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const SPECIALTIES_URL = `${API_BASE_URL}/api/v1/doctor`;
 const SKELETON_COUNT = 8;
 
 const GRID_CLASS =
@@ -26,7 +27,30 @@ function SpecialtyCardSkeleton() {
 
 /** "View Doctors by Specialties" — specialties and live doctor counts fetched from MongoDB via the API. */
 export function Specialties() {
-  const { state, retry } = useApi<Specialty[]>(SPECIALTIES_URL);
+  const { state, retry } = useApi<Array<Record<string, unknown>>>(SPECIALTIES_URL);
+
+  const specialties: Specialty[] =
+    state.status === "success"
+      ? Array.from(
+          state.data.reduce((map, doc) => {
+            const slug = String(doc.specialtySlug ?? doc.specialization ?? "general");
+            const name = String(doc.specialtyName ?? doc.specialization ?? slug);
+            const existing = map.get(slug);
+            if (existing) {
+              existing.doctorCount += 1;
+            } else {
+              map.set(slug, {
+                slug,
+                name,
+                description: `Consult with verified ${name} specialists.`,
+                icon: String(doc.specialtyIcon ?? "stethoscope"),
+                doctorCount: 1,
+              });
+            }
+            return map;
+          }, new Map<string, Specialty>()).values()
+        )
+      : [];
 
   return (
     <section
@@ -72,7 +96,7 @@ export function Specialties() {
               description={state.message}
               onRetry={retry}
             />
-          ) : state.data.length === 0 ? (
+          ) : specialties.length === 0 ? (
             <SectionMessage
               tone="empty"
               icon={Stethoscope}
@@ -82,7 +106,7 @@ export function Specialties() {
           ) : (
             <>
               <ul role="list" className={GRID_CLASS}>
-                {state.data.map((specialty) => (
+                {specialties.map((specialty) => (
                   <li key={specialty.slug} className="h-full">
                     <SpecialtyCard specialty={specialty} />
                   </li>

@@ -1,4 +1,5 @@
 import Hero from "@/components/home/hero";
+import { DoctorVerifyAlert } from "@/components/home/doctor-verify-alert";
 import { BangladeshDivisionMap } from "@/components/home/bangladesh-division-map";
 import { HealthcareCta } from "@/components/home/healthcare-cta";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -9,6 +10,7 @@ import { TrustMetrics } from "@/components/home/trust-metrics";
 export default function HomePage() {
   return (
     <>
+      <DoctorVerifyAlert />
       <Hero />
       <Specialties />
       <TopDoctors />

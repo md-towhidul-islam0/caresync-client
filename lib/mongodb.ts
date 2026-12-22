@@ -10,7 +10,7 @@ const globalForMongo = globalThis as typeof globalThis & {
   __healthhelpMongo?: MongoConnection;
 };
 
-export async function getDb(): Promise<Db> {
+export async function getMongoClient(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI ?? process.env.MONGODB_ULI;
   if (!uri) {
     throw new Error("MongoDB connection string is not configured (MONGODB_URI or MONGODB_ULI).");
@@ -22,5 +22,10 @@ export async function getDb(): Promise<Db> {
     globalForMongo.__healthhelpMongo = { client, db: client.db(DB_NAME) };
   }
 
-  return globalForMongo.__healthhelpMongo.db;
+  return globalForMongo.__healthhelpMongo.client;
+}
+
+export async function getDb(): Promise<Db> {
+  await getMongoClient();
+  return globalForMongo.__healthhelpMongo!.db;
 }

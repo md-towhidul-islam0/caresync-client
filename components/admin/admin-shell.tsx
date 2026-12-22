@@ -29,6 +29,7 @@ interface AdminShellProps {
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
   { href: "/admin/doctors", label: "Doctor Management", icon: Stethoscope },
   { href: "/admin/users", label: "User Management", icon: Users },
   { href: "/admin/transactions", label: "Transactions", icon: CreditCard },

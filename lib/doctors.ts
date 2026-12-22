@@ -76,10 +76,12 @@ export async function fetchAdminDoctors(
     throw new Error(`Failed to fetch doctors (${response.status})`);
   }
 
-  const data: unknown = await response.json();
-  if (!Array.isArray(data)) {
-    return [];
-  }
+  const payload: unknown = await response.json();
+  const data = Array.isArray(payload)
+    ? payload
+    : payload && typeof payload === "object" && "data" in payload && Array.isArray((payload as { data: unknown }).data)
+      ? (payload as { data: unknown[] }).data
+      : [];
 
   return data.map((item) =>
     mapDoctorToAdminRecord((item ?? {}) as Record<string, unknown>)

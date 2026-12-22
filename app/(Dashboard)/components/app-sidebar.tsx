@@ -29,6 +29,7 @@ import { authClient } from "@/lib/auth-client";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
   { href: "/admin/doctors", label: "Doctors", icon: Stethoscope },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/transactions", label: "Transactions", icon: CreditCard },
