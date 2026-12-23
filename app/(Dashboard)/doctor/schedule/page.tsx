@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ToastViewport, useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
 
 // ============================================================================
 // Types & Constants (Ready for future backend API integration)
@@ -47,7 +48,6 @@ export interface DoctorSchedule {
   title?: string;
   clinicName: string;
   clinicAddress: string;
-  date: string;
   weekdays: Weekday[];
   startTime: string;
   endTime: string;
@@ -103,7 +103,6 @@ const INITIAL_MOCK_SCHEDULES: DoctorSchedule[] = [
     title: "Morning Cardiology OPD",
     clinicName: "Square Hospital",
     clinicAddress: "18/F, Bir Uttam Qazi Nuruzzaman Sarak, Panthapath, Dhaka",
-    date: "2026-12-24",
     weekdays: ["Saturday", "Monday", "Wednesday"],
     startTime: "09:00",
     endTime: "13:00",
@@ -122,7 +121,6 @@ const INITIAL_MOCK_SCHEDULES: DoctorSchedule[] = [
     title: "Evening Telemedicine Session",
     clinicName: "Telemedicine / Virtual Clinic",
     clinicAddress: "Online Video Consultation",
-    date: "2026-12-25",
     weekdays: ["Sunday", "Tuesday", "Thursday"],
     startTime: "18:00",
     endTime: "21:00",
@@ -145,14 +143,6 @@ const CONSULTATION_TYPE_LABELS: Record<ConsultationType, string> = {
 // ============================================================================
 // Helper Functions
 // ============================================================================
-
-function getTodayDateString(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 function formatTime12h(time24: string): string {
   if (!time24) return "";
@@ -188,7 +178,6 @@ export default function DoctorSchedulePage() {
   );
   const [customClinicName, setCustomClinicName] = useState("");
   const [clinicAddress, setClinicAddress] = useState(PRESET_CLINICS[0].address);
-  const [date, setDate] = useState(getTodayDateString);
   const [weekdays, setWeekdays] = useState<Weekday[]>(["Saturday", "Monday"]);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("13:00");
@@ -241,7 +230,6 @@ export default function DoctorSchedulePage() {
     setSelectedClinicOption(PRESET_CLINICS[0].name);
     setCustomClinicName("");
     setClinicAddress(PRESET_CLINICS[0].address);
-    setDate(getTodayDateString());
     setWeekdays(["Saturday", "Monday"]);
     setStartTime("09:00");
     setEndTime("13:00");
@@ -269,7 +257,6 @@ export default function DoctorSchedulePage() {
     }
 
     setClinicAddress(schedule.clinicAddress);
-    setDate(schedule.date);
     setWeekdays(schedule.weekdays);
     setStartTime(schedule.startTime);
     setEndTime(schedule.endTime);
@@ -291,14 +278,6 @@ export default function DoctorSchedulePage() {
     }
     if (!clinicAddress.trim()) {
       return "Please enter the clinic address.";
-    }
-    if (!date) {
-      return "Please select an available date.";
-    }
-
-    const today = getTodayDateString();
-    if (date < today) {
-      return "Available date cannot be in the past.";
     }
 
     if (weekdays.length === 0) {
@@ -338,20 +317,26 @@ export default function DoctorSchedulePage() {
       (s) =>
         s.id !== editingId &&
         s.clinicName.toLowerCase() === resolvedClinicName.toLowerCase() &&
-        s.date === date &&
         s.startTime === startTime &&
-        s.endTime === endTime
+        s.endTime === endTime &&
+        s.weekdays.some((d) => weekdays.includes(d))
     );
     if (isDuplicate) {
-      return `A schedule for ${resolvedClinicName} on ${date} (${formatTime12h(
+      return `A schedule for ${resolvedClinicName} (${formatTime12h(
         startTime
-      )} - ${formatTime12h(endTime)}) already exists.`;
+      )} - ${formatTime12h(endTime)}) already exists on one of the selected weekdays.`;
     }
 
     return null;
   };
+      const { 
+        data: session, 
+        isPending, //loading state
+        error, //error object
+        refetch //refetch the session
+    } = authClient.useSession() 
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -368,10 +353,12 @@ export default function DoctorSchedulePage() {
 
     setIsSubmitting(true);
 
-    // Simulate brief async save for realistic UX
-    setTimeout(() => {
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
       if (editingId) {
-        // TODO: DATABASE INTEGRATION — PATCH /api/doctor/schedule/[id]
+        // TODO: DATABASE INTEGRATION — PATCH /api/v1/schedule/[id]
         setSchedules((prev) =>
           prev.map((s) =>
             s.id === editingId
@@ -380,7 +367,6 @@ export default function DoctorSchedulePage() {
                   title: title.trim() || undefined,
                   clinicName: resolvedClinicName,
                   clinicAddress: clinicAddress.trim(),
-                  date,
                   weekdays,
                   startTime,
                   endTime,
@@ -391,6 +377,7 @@ export default function DoctorSchedulePage() {
                   breakStart: breakStart || undefined,
                   breakEnd: breakEnd || undefined,
                   notes: notes.trim() || undefined,
+                 
                 }
               : s
           )
@@ -401,13 +388,10 @@ export default function DoctorSchedulePage() {
           variant: "success",
         });
       } else {
-        // TODO: DATABASE INTEGRATION — POST /api/doctor/schedule
-        const newSchedule: DoctorSchedule = {
-          id: `sched-${Date.now()}`,
+        const payload = {
           title: title.trim() || undefined,
           clinicName: resolvedClinicName,
           clinicAddress: clinicAddress.trim(),
-          date,
           weekdays,
           startTime,
           endTime,
@@ -418,20 +402,47 @@ export default function DoctorSchedulePage() {
           breakStart: breakStart || undefined,
           breakEnd: breakEnd || undefined,
           notes: notes.trim() || undefined,
-          isActive: true,
+          isActive: true, doctorId:session?.user.id
+        };
+
+        const res = await fetch(`${apiBase}/api/v1/schedule`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || "Failed to save schedule");
+        }
+
+        const newSchedule: DoctorSchedule = {
+          id: data.data?.insertedId ?? `sched-${Date.now()}`,
+          ...payload,
           createdAt: new Date().toISOString(),
         };
         setSchedules((prev) => [newSchedule, ...prev]);
         toast({
           title: "Schedule added",
-          description: `New availability created for ${resolvedClinicName}.`,
+          description: `New availability saved for ${resolvedClinicName}.`,
           variant: "success",
         });
       }
 
-      setIsSubmitting(false);
       resetForm();
-    }, 200);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to save schedule";
+      setFormError(message);
+      toast({
+        title: "Error",
+        description: message,
+        variant: "info",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleToggleActive = (id: string) => {
@@ -442,7 +453,7 @@ export default function DoctorSchedulePage() {
         const nextActive = !s.isActive;
         toast({
           title: nextActive ? "Schedule activated" : "Schedule paused",
-          description: `${s.clinicName} (${s.date}) is now ${
+          description: `${s.clinicName} is now ${
             nextActive ? "active" : "inactive"
           }.`,
           variant: "info",
@@ -461,7 +472,7 @@ export default function DoctorSchedulePage() {
     }
     toast({
       title: "Schedule deleted",
-      description: `Removed ${deleteTarget.clinicName} (${deleteTarget.date}).`,
+      description: `Removed ${deleteTarget.clinicName}.`,
       variant: "success",
     });
     setDeleteTarget(null);
@@ -623,53 +634,35 @@ export default function DoctorSchedulePage() {
             </div>
           )}
 
-          {/* Row 2: Available Date & Weekdays */}
-          <div className="grid gap-4 lg:grid-cols-3">
-            <div>
-              <label
-                htmlFor="available-date"
-                className="mb-1.5 block text-xs font-medium text-foreground"
-              >
-                Available Date <span className="text-rose-500">*</span>
-              </label>
-              <Input
-                id="available-date"
-                type="date"
-                min={getTodayDateString()}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </div>
-
-            <div className="lg:col-span-2">
-              <span className="mb-1.5 block text-xs font-medium text-foreground">
-                Week Days <span className="text-rose-500">*</span>
-              </span>
-              <div
-                role="group"
-                aria-label="Select available weekdays"
-                className="flex flex-wrap gap-2"
-              >
-                {WEEKDAYS.map((day) => {
-                  const selected = weekdays.includes(day.value);
-                  return (
-                    <button
-                      key={day.value}
-                      type="button"
-                      onClick={() => toggleWeekday(day.value)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                        selected
-                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                          : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )}
-                    >
-                      {day.label}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Row 2: Weekdays */}
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-foreground">
+              Week Days <span className="text-rose-500">*</span>
+            </span>
+            <div
+              role="group"
+              aria-label="Select available weekdays"
+              className="flex flex-wrap gap-2"
+            >
+              {WEEKDAYS.map((day) => {
+                const selected = weekdays.includes(day.value);
+                return (
+                  <button
+                    key={day.value}
+                    type="button"
+                    onClick={() => toggleWeekday(day.value)}
+                    aria-pressed={selected}
+                    className={cn(
+                      "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {day.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -973,13 +966,6 @@ export default function DoctorSchedulePage() {
                   {/* Details Grid */}
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border pt-3 text-xs sm:grid-cols-3">
                     <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
-                      <span className="font-medium text-foreground">
-                        {schedule.date}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
                       <Clock className="h-3.5 w-3.5 shrink-0 text-primary" />
                       <span className="font-medium text-foreground">
                         {formatTime12h(schedule.startTime)} –{" "}
@@ -1086,10 +1072,6 @@ export default function DoctorSchedulePage() {
               Are you sure you want to delete the schedule for{" "}
               <span className="font-medium text-foreground">
                 {deleteTarget.clinicName}
-              </span>{" "}
-              on{" "}
-              <span className="font-medium text-foreground">
-                {deleteTarget.date}
               </span>
               ? This action cannot be undone.
             </p>
