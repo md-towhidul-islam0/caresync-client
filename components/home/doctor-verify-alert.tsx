@@ -2,7 +2,6 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { AlertCircle, ArrowRight, Clock, ShieldAlert } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { getDb } from "@/lib/mongodb";
 
 type VerificationBannerState =
   | { kind: "hidden" }
@@ -11,59 +10,38 @@ type VerificationBannerState =
   | { kind: "unverified" };
 
 async function getDoctorVerificationState(): Promise<VerificationBannerState> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const reqHeaders = await headers();
+  const session = await auth.api.getSession({ headers: reqHeaders });
   const user = session?.user as { id?: string; role?: string } | undefined;
 
   if (!user?.id || user.role !== "doctor") {
     return { kind: "hidden" };
   }
 
-  const db = await getDb();
-  const userId = user.id;
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
 
-  const [approvedDoctor, approvedClinic] = await Promise.all([
-    db.collection("doctor").findOne({ userId }, { projection: { _id: 1 } }),
-    db.collection("clinic").findOne({ userId }, { projection: { _id: 1 } }),
-  ]);
+  try {
+    const res = await fetch(`${apiBase}/api/v1/verification/status`, {
+      headers: {
+        cookie: reqHeaders.get("cookie") ?? "",
+      },
+      cache: "no-store",
+    });
 
-  if (approvedDoctor || approvedClinic) {
+    if (!res.ok) {
+      return { kind: "hidden" };
+    }
+
+    const payload = (await res.json()) as {
+      success?: boolean;
+      data?: VerificationBannerState;
+    };
+
+    return payload.data ?? { kind: "hidden" };
+  } catch {
     return { kind: "hidden" };
   }
-
-  const [latestDoctorApp, latestClinicApp] = await Promise.all([
-    db
-      .collection("applydoctor")
-      .findOne(
-        { userId },
-        { sort: { submittedAt: -1 }, projection: { status: 1, reviewNote: 1 } }
-      ),
-    db
-      .collection("applyclinic")
-      .findOne(
-        { userId },
-        { sort: { submittedAt: -1 }, projection: { status: 1, reviewNote: 1 } }
-      ),
-  ]);
-
-  if (
-    latestDoctorApp?.status === "pending" ||
-    latestClinicApp?.status === "pending"
-  ) {
-    return { kind: "pending" };
-  }
-
-  if (
-    latestDoctorApp?.status === "rejected" ||
-    latestClinicApp?.status === "rejected"
-  ) {
-    const reviewNote =
-      latestDoctorApp?.status === "rejected"
-        ? (latestDoctorApp.reviewNote as string | undefined)
-        : (latestClinicApp?.reviewNote as string | undefined);
-    return { kind: "rejected", reviewNote };
-  }
-
-  return { kind: "unverified" };
 }
 
 export async function DoctorVerifyAlert() {

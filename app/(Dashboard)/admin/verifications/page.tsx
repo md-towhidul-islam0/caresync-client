@@ -103,8 +103,11 @@ export default function AdminVerificationsPage() {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch("/api/admin/verifications", {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
+      const res = await fetch(`${apiBase}/api/v1/admin/verifications`, {
         signal,
+        credentials: "include",
         cache: "no-store",
       });
       const payload = (await res.json()) as {
@@ -182,8 +185,11 @@ export default function AdminVerificationsPage() {
       setActionError(null);
       setActionMessage(null);
 
-      const res = await fetch("/api/admin/verifications", {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
+      const res = await fetch(`${apiBase}/api/v1/admin/verifications`, {
         method: "PATCH",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           targetType: confirmAction.targetType,

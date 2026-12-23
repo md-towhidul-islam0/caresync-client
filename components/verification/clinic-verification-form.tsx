@@ -114,8 +114,11 @@ export function ClinicVerificationForm({ onBack }: ClinicVerificationFormProps) 
 
     try {
       setIsSubmitting(true);
-      const response = await fetch("/api/verification/clinic", {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
+      const response = await fetch(`${apiBase}/api/v1/verification/clinic`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,

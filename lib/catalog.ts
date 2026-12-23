@@ -7,7 +7,7 @@ import type { Specialty } from "@/lib/specialties";
 
 // Collections live in the existing HealthHelp database.
 // Run `npm run seed:catalog` (scripts/seed-catalog.mjs) to populate them.
-const DOCTORS = "doctors";
+const DOCTORS = "doctor";
 const SPECIALTIES = "specialties";
 
 // Only approved, non-suspended doctors are shown in the public catalog.

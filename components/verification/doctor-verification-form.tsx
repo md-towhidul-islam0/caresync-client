@@ -116,8 +116,11 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
 
     try {
       setIsSubmitting(true);
-      const response = await fetch("/api/verification/doctor", {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
+      const response = await fetch(`${apiBase}/api/v1/verification/doctor`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
