@@ -191,13 +191,38 @@ export default function DoctorSchedulePage() {
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Simulate initial data load
+  // Fetch schedules from GET /api/v1/schedule/getschedule
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setSchedules(INITIAL_MOCK_SCHEDULES);
-      setIsLoading(false);
-    }, 350);
-    return () => clearTimeout(timer);
+    const fetchSchedules = async () => {
+      try {
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+        const res = await fetch(`${apiBase}/api/v1/schedule/getschedule`, {
+          credentials: "include",
+        });
+        const data = await res.json();
+        const rawList = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : null;
+        if (res.ok && rawList) {
+          const mapped: DoctorSchedule[] = rawList.map(
+            (item: DoctorSchedule & { _id?: string }) => ({
+              ...item,
+              id: item.id ?? item._id ?? `sched-${Date.now()}`,
+            })
+          );
+          setSchedules(mapped);
+        }
+      } catch {
+        // Keep empty list or show toast on fetch error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSchedules();
   }, []);
 
   const resolvedClinicName = useMemo(() => {
