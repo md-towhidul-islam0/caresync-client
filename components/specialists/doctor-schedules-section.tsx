@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -140,6 +140,7 @@ export function DoctorSchedulesSection({
   );
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [paidSlots, setPaidSlots] = useState<string[]>([]);
   const [patientPhone, setPatientPhone] = useState<string>("");
   const [consultationType, setConsultationType] = useState<"in_person" | "online">("in_person");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -173,6 +174,7 @@ export function DoctorSchedulesSection({
     setSelectedSchedule(schedule);
     setSelectedDate(dates[0]?.value ?? "");
     setSelectedTime(slots[0] ?? "");
+    setPaidSlots([]);
     setConsultationType(
       schedule.consultationType === "online" ? "online" : "in_person"
     );
@@ -181,8 +183,41 @@ export function DoctorSchedulesSection({
 
   const closeScheduleModal = () => {
     setSelectedSchedule(null);
+    setPaidSlots([]);
     setBookingConfirmed(false);
   };
+
+  useEffect(() => {
+    const scheduleId = selectedSchedule?._id || selectedSchedule?.id;
+    if (!scheduleId || !selectedDate) {
+      setPaidSlots([]);
+      return;
+    }
+
+    let active = true;
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    fetch(
+      `${apiBase}/api/v1/booking/slots?scheduleId=${encodeURIComponent(scheduleId)}&appointmentDate=${encodeURIComponent(selectedDate)}`
+    )
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const slots: string[] = Array.isArray(json?.data) ? json.data : [];
+        setPaidSlots(slots);
+        setSelectedTime((prev) => {
+          if (prev && !slots.includes(prev)) return prev;
+          return timeSlots.find((s) => !slots.includes(s)) ?? "";
+        });
+      })
+      .catch(() => {
+        if (active) setPaidSlots([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedSchedule, selectedDate, timeSlots]);
 
   const hasAvailableSlots = (schedule: ScheduleItem) => {
     if (typeof schedule.availableSlots === "number") {
@@ -579,21 +614,28 @@ export function DoctorSchedulesSection({
                       Select Time Slot
                     </label>
                     <div className="mt-2 flex max-h-36 flex-wrap gap-2 overflow-y-auto">
-                      {timeSlots.map((slot) => (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setSelectedTime(slot)}
-                          className={cn(
-                            "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
-                            selectedTime === slot
-                              ? "border-teal-600 bg-teal-600 text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
-                          )}
-                        >
-                          {formatTime12h(slot)}
-                        </button>
-                      ))}
+                      {timeSlots.map((slot) => {
+                        const isPaid = paidSlots.includes(slot);
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={isPaid}
+                            onClick={() => !isPaid && setSelectedTime(slot)}
+                            title={isPaid ? "Already booked & paid" : undefined}
+                            className={cn(
+                              "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                              isPaid
+                                ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through opacity-60"
+                                : selectedTime === slot
+                                  ? "border-teal-600 bg-teal-600 text-white"
+                                  : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                            )}
+                          >
+                            {formatTime12h(slot)}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -66,6 +66,7 @@ export default function BookingDetailsPage() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
   const [remainingMs, setRemainingMs] = useState<number>(0);
+  const verifiedSessionRef = useRef<string | null>(null);
 
   const fetchBooking = useCallback(async () => {
     if (!bookingId) return;
@@ -101,11 +102,17 @@ export default function BookingDetailsPage() {
       );
     }
 
-    if (!sessionId || !bookingId || !booking || booking.paymentStatus === "paid") {
+    if (
+      !sessionId ||
+      !bookingId ||
+      !booking ||
+      booking.paymentStatus === "paid" ||
+      verifiedSessionRef.current === sessionId
+    ) {
       return;
     }
 
-    let active = true;
+    verifiedSessionRef.current = sessionId;
     setIsVerifying(true);
     fetch(`/api/bookings/${bookingId}/verify-payment`, {
       method: "POST",
@@ -114,7 +121,6 @@ export default function BookingDetailsPage() {
     })
       .then((res) => res.json())
       .then((json) => {
-        if (!active) return;
         if (json?.success && json?.data) {
           setBooking(json.data);
           setPaymentNotice("Payment verified and confirmed.");
@@ -126,18 +132,12 @@ export default function BookingDetailsPage() {
         }
       })
       .catch(() => {
-        if (active) {
-          setPaymentNotice("Error verifying payment status.");
-        }
+        setPaymentNotice("Error verifying payment status.");
       })
       .finally(() => {
-        if (active) setIsVerifying(false);
+        setIsVerifying(false);
       });
-
-    return () => {
-      active = false;
-    };
-  }, [searchParams, bookingId, booking, router]);
+  }, [searchParams, bookingId, booking?.paymentStatus, router]);
 
   // Live countdown timer driven by backend expiresAt
   useEffect(() => {
