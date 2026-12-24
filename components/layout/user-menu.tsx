@@ -16,7 +16,7 @@ import { authClient } from "@/lib/auth-client";
 export function getRoleLink(role?: string | null) {
   return role === "doctor"
     ? { href: "/schedule-queue", label: "Schedule Queue", icon: Stethoscope }
-    : { href: "/my-appointments", label: "My Appointments", icon: CalendarClock };
+    : { href: "/patient/appointments", label: "My Appointments", icon: CalendarClock };
 }
 
 const itemClass =
@@ -104,7 +104,7 @@ export function UserMenu({ name, email, image, role, onSignOut }: UserMenuProps)
               <RoleIcon className="size-4 text-slate-400" aria-hidden="true" />
               {roleLink.label}
             </Menu.LinkItem>
-            <Menu.LinkItem render={<Link href="/profile" />} closeOnClick className={itemClass}>
+            <Menu.LinkItem render={<Link href={`/${session?.user.role}/profile`} />} closeOnClick className={itemClass}>
               <Settings className="size-4 text-slate-400" aria-hidden="true" />
               Profile settings
             </Menu.LinkItem>

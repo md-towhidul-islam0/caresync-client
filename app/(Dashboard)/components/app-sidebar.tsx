@@ -11,6 +11,7 @@ import {
   BarChart3,
   LogOut,
   ShieldCheck,
+  UserCog,
 } from "lucide-react";
 import {
   Sidebar,
@@ -46,6 +47,7 @@ const PATIENT_NAV = [
   { href: "/patient", label: "Overview", icon: LayoutDashboard },
   { href: "/patient/appointments", label: "My Appointments", icon: CalendarClock },
   { href: "/patient/payments", label: "Payment History", icon: CreditCard },
+  { href: "/patient/profile", label: "Profile Settings", icon: UserCog },
 ];
 
 export function AppSidebar() {

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, Eye, XCircle } from "lucide-react";
+import Link from "next/link";
+import { CreditCard, Search, Eye, XCircle } from "lucide-react";
 import {
   cancelPatientAppointment,
   type PatientAppointment,
@@ -208,14 +209,23 @@ export default function PatientAppointmentsPage() {
                   Details
                 </Button>
                 {apt.status === "Pending" && (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => setCancelTarget(apt)}
-                  >
-                    <XCircle className="mr-1.5 h-3.5 w-3.5" />
-                    Cancel
-                  </Button>
+                  <>
+                    <Link
+                      href={`/patient/bookings/${apt.id}`}
+                      className="inline-flex h-8 items-center rounded-md bg-teal-600 px-3 text-xs font-medium text-white transition-colors hover:bg-teal-700"
+                    >
+                      <CreditCard className="mr-1.5 h-3.5 w-3.5" />
+                      Pay Now
+                    </Link>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setCancelTarget(apt)}
+                    >
+                      <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                      Cancel
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
