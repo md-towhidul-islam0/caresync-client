@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, FileText, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useSession } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 
 interface ClinicVerificationFormProps {
   onBack: () => void;
@@ -139,6 +139,7 @@ export function ClinicVerificationForm({ onBack }: ClinicVerificationFormProps) 
         return;
       }
 
+      await authClient.updateUser({ verificationStatus: "pending" });
       setIsSubmitted(true);
       router.refresh();
     } catch {

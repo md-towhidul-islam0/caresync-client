@@ -7,6 +7,8 @@ import { Specialties } from "@/components/home/specialties";
 import { TopDoctors } from "@/components/home/top-doctors";
 import { TrustMetrics } from "@/components/home/trust-metrics";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <>

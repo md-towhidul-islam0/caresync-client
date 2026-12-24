@@ -410,26 +410,36 @@ export default function DoctorSchedulePage() {
         process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
       if (editingId) {
-        // TODO: DATABASE INTEGRATION — PATCH /api/v1/schedule/[id]
+        const updatedFields = {
+          title: title.trim() || undefined,
+          clinicName: resolvedClinicName,
+          clinicAddress: clinicAddress.trim(),
+          weekdays,
+          startTime,
+          endTime,
+          duration,
+          maxPatients: Number(maxPatients),
+          fee: Number(fee),
+          consultationType,
+          breakStart: breakStart || undefined,
+          breakEnd: breakEnd || undefined,
+          notes: notes.trim() || undefined,
+        };
+        const res = await fetch(`${apiBase}/api/v1/schedule/${editingId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(updatedFields),
+        });
+        if (!res.ok) {
+          throw new Error("Failed to update schedule");
+        }
         setSchedules((prev) =>
           prev.map((s) =>
             s.id === editingId
               ? {
                   ...s,
-                  title: title.trim() || undefined,
-                  clinicName: resolvedClinicName,
-                  clinicAddress: clinicAddress.trim(),
-                  weekdays,
-                  startTime,
-                  endTime,
-                  duration,
-                  maxPatients: Number(maxPatients),
-                  fee: Number(fee),
-                  consultationType,
-                  breakStart: breakStart || undefined,
-                  breakEnd: breakEnd || undefined,
-                  notes: notes.trim() || undefined,
-                 
+                  ...updatedFields,
                 }
               : s
           )
@@ -517,19 +527,36 @@ export default function DoctorSchedulePage() {
     );
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
-    // TODO: DATABASE INTEGRATION — DELETE /api/doctor/schedule/[id]
-    setSchedules((prev) => prev.filter((s) => s.id !== deleteTarget.id));
-    if (editingId === deleteTarget.id) {
-      resetForm();
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const res = await fetch(`${apiBase}/api/v1/schedule/${deleteTarget.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error("Failed to delete schedule");
+      }
+      setSchedules((prev) => prev.filter((s) => s.id !== deleteTarget.id));
+      if (editingId === deleteTarget.id) {
+        resetForm();
+      }
+      toast({
+        title: "Schedule deleted",
+        description: `Removed ${deleteTarget.clinicName}.`,
+        variant: "success",
+      });
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to delete schedule. Please try again.",
+        variant: "info",
+      });
+    } finally {
+      setDeleteTarget(null);
     }
-    toast({
-      title: "Schedule deleted",
-      description: `Removed ${deleteTarget.clinicName}.`,
-      variant: "success",
-    });
-    setDeleteTarget(null);
   };
 
   return (

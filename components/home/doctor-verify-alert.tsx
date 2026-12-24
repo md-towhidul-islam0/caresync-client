@@ -27,7 +27,11 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
   const fallbackState: VerificationBannerState =
     user.isVerified === true || user.verificationStatus === "approved"
       ? { kind: "hidden" }
-      : { kind: "unverified" };
+      : user.verificationStatus === "pending"
+        ? { kind: "pending" }
+        : user.verificationStatus === "rejected"
+          ? { kind: "rejected" }
+          : { kind: "unverified" };
 
   const apiBase =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
