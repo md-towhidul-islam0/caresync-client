@@ -140,6 +140,9 @@ export function DoctorSchedulesSection({
   );
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [patientPhone, setPatientPhone] = useState<string>("");
+  const [consultationType, setConsultationType] = useState<"in_person" | "online">("in_person");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
 
   const upcomingDates = useMemo(
@@ -170,6 +173,9 @@ export function DoctorSchedulesSection({
     setSelectedSchedule(schedule);
     setSelectedDate(dates[0]?.value ?? "");
     setSelectedTime(slots[0] ?? "");
+    setConsultationType(
+      schedule.consultationType === "online" ? "online" : "in_person"
+    );
     setBookingConfirmed(false);
   };
 
@@ -188,9 +194,9 @@ export function DoctorSchedulesSection({
     return true;
   };
 
-  const handleBookAppointment = (e: React.MouseEvent) => {
+  const handleBookAppointment = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!selectedSchedule || !hasAvailableSlots(selectedSchedule)) return;
+    if (!selectedSchedule || !hasAvailableSlots(selectedSchedule) || isSubmitting) return;
 
     if (!session?.user) {
       router.push("/sign-in");
@@ -206,12 +212,67 @@ export function DoctorSchedulesSection({
       return;
     }
 
-    setBookingConfirmed(true);
-    toast({
-      title: "Appointment Selected",
-      description: `${selectedSchedule.clinicName} on ${selectedDate} at ${formatTime12h(selectedTime)}.`,
-      variant: "success",
-    });
+    if (!patientPhone.trim() || patientPhone.trim().length < 6) {
+      toast({
+        title: "Phone number required",
+        description: "Please enter a valid contact phone number.",
+        variant: "info",
+      });
+      return;
+    }
+
+    const scheduleId = selectedSchedule._id || selectedSchedule.id;
+    if (!scheduleId) {
+      toast({
+        title: "Invalid schedule",
+        description: "Schedule identifier is missing.",
+        variant: "error",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const res = await fetch(`${apiBase}/api/v1/booking`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          scheduleId,
+          appointmentDate: selectedDate,
+          startTime: selectedTime,
+          patientId: session.user.id,
+          patientName: session.user.name,
+          patientEmail: session.user.email,
+          patientPhone: patientPhone.trim(),
+          consultationType,
+          paymentMethod: "stripe",
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.success || !json?.data?._id) {
+        toast({
+          title: "Booking failed",
+          description: json?.message || "Could not create booking.",
+          variant: "error",
+        });
+        return;
+      }
+
+      closeScheduleModal();
+      router.push(`/patient/bookings/${json.data._id}`);
+    } catch {
+      toast({
+        title: "Network error",
+        description: "Failed to connect to the booking service.",
+        variant: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -535,6 +596,50 @@ export function DoctorSchedulesSection({
                       ))}
                     </div>
                   </div>
+
+                  {/* Consultation Type (when schedule supports both) */}
+                  {selectedSchedule.consultationType === "both" && (
+                    <div>
+                      <label className="text-xs font-semibold text-slate-700">
+                        Consultation Type
+                      </label>
+                      <div className="mt-2 flex gap-2">
+                        {(["in_person", "online"] as const).map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => setConsultationType(type)}
+                            className={cn(
+                              "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                              consultationType === type
+                                ? "border-teal-600 bg-teal-600 text-white"
+                                : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                            )}
+                          >
+                            {type === "in_person" ? "In-person" : "Online"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Patient Phone */}
+                  <div>
+                    <label
+                      htmlFor="booking-patient-phone"
+                      className="text-xs font-semibold text-slate-700"
+                    >
+                      Contact Phone Number <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="booking-patient-phone"
+                      type="tel"
+                      value={patientPhone}
+                      onChange={(e) => setPatientPhone(e.target.value)}
+                      placeholder="e.g. +880 1712-345678"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
+                    />
+                  </div>
                 </>
               )}
 
@@ -543,27 +648,18 @@ export function DoctorSchedulesSection({
                   Close
                 </Button>
                 {!bookingConfirmed && (
-              //  <form  action="/api/checkout_sessions" method="POST">
-              //      <Button
-              //       type="button"
-              //       disabled={!hasAvailableSlots(selectedSchedule)}
-              //       // onClick={handleBookAppointment}
-              //       className="bg-teal-600 text-white hover:bg-teal-700"
-              //     >
-              //       {hasAvailableSlots(selectedSchedule)
-              //         ? "Book Appointment"
-              //         : "No Slots Available"}
-              //     </Button>
-              //  </form>
-                   <form action="/api/checkout_sessions" method="POST">
-      <section>
-        <button type="submit" role="link"
-                 className="bg-teal-600 text-white hover:bg-teal-700">
-          Checkout
-        </button>
-      </section>
-    </form>
-
+                  <Button
+                    type="button"
+                    disabled={!hasAvailableSlots(selectedSchedule) || isSubmitting}
+                    onClick={handleBookAppointment}
+                    className="bg-teal-600 text-white hover:bg-teal-700"
+                  >
+                    {isSubmitting
+                      ? "Booking..."
+                      : hasAvailableSlots(selectedSchedule)
+                        ? "Book Appointment"
+                        : "No Slots Available"}
+                  </Button>
                 )}
               </div>
             </div>
