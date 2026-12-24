@@ -1,13 +1,25 @@
+import { headers } from "next/headers";
 import { DollarSign, Video, UserCheck, TrendingUp } from "lucide-react";
-import { getDoctorAnalytics } from "@/data/doctor";
+import { auth } from "@/lib/auth";
+import { getDoctorAnalytics } from "@/lib/doctor-db";
 import { StatusBadge } from "@/components/admin/status-badge";
 
-// TODO: DATABASE INTEGRATION
-// Collection: payments, appointments
-// Expected Endpoint / Server Action: GET /api/doctor/analytics
+export const dynamic = "force-dynamic";
 
-export default function DoctorAnalyticsPage() {
-  const analytics = getDoctorAnalytics();
+export default async function DoctorAnalyticsPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const doctorId = session?.user?.id ?? "";
+  const analytics = doctorId
+    ? await getDoctorAnalytics(doctorId)
+    : {
+        totalEarningsYTD: 0,
+        inPersonCount: 0,
+        onlineCount: 0,
+        completionRate: 0,
+        monthlySeries: [],
+      };
   const maxEarnings = Math.max(
     ...analytics.monthlySeries.map((m) => m.earnings),
     1
@@ -78,7 +90,7 @@ export default function DoctorAnalyticsPage() {
               Last 6 months net consultation revenue
             </p>
           </div>
-          <StatusBadge label="Mock Data" variant="info" />
+          <StatusBadge label="Live Data" variant="success" />
         </div>
 
         <div className="flex h-56 items-end gap-3 pt-4">

@@ -1,27 +1,48 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { FileText, Plus, CheckCircle2, Play } from "lucide-react";
-import {
-  getDoctorPatients,
-  type AppointmentStatus,
-  type DoctorPatientQueueItem,
-  type PrescriptionItem,
-} from "@/data/doctor";
+import React, { useEffect, useMemo, useState } from "react";
+import { FileText, Plus, CheckCircle2, Play, Loader2 } from "lucide-react";
+import type {
+  AppointmentStatus,
+  DoctorPatientQueueItem,
+  PrescriptionItem,
+} from "@/lib/doctor-db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { AdminModal } from "@/components/admin/admin-modal";
 
 export default function DoctorPatientsPage() {
-  // TODO: DATABASE INTEGRATION — Fetch from GET /api/doctor/patients
-  const [patients, setPatients] = useState<DoctorPatientQueueItem[]>(() =>
-    getDoctorPatients()
-  );
+  const [patients, setPatients] = useState<DoctorPatientQueueItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<"all" | AppointmentStatus>(
     "all"
   );
   const [selected, setSelected] = useState<DoctorPatientQueueItem | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPatients() {
+      try {
+        const res = await fetch("/api/doctor/patients", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          patients?: DoctorPatientQueueItem[];
+        };
+        if (active && Array.isArray(data.patients)) {
+          setPatients(data.patients);
+        }
+      } catch (err) {
+        console.error("Failed to load patients:", err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadPatients();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Modal form state for Digital Prescription & Consultation Notes
   const [diagnosis, setDiagnosis] = useState("");
@@ -35,12 +56,20 @@ export default function DoctorPatientsPage() {
     return patients.filter((p) => p.status === statusFilter);
   }, [patients, statusFilter]);
 
-  // TODO: DATABASE INTEGRATION — PATCH /api/doctor/patients/[id]/status
-  const handleStatusChange = (id: string, status: AppointmentStatus) => {
+  const handleStatusChange = async (id: string, status: AppointmentStatus) => {
     setPatients((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status } : p))
     );
     setSelected((prev) => (prev && prev.id === id ? { ...prev, status } : prev));
+    try {
+      await fetch(`/api/doctor/patients/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
   };
 
   const openConsultationModal = (item: DoctorPatientQueueItem) => {
@@ -52,45 +81,57 @@ export default function DoctorPatientsPage() {
     setMedDuration("");
   };
 
-  // TODO: DATABASE INTEGRATION
-  // Collection: appointments, prescriptions
-  // Endpoint: PATCH /api/doctor/patients/[id]/consultation
-  const handleSaveConsultation = () => {
+  const handleSaveConsultation = async () => {
     if (!selected) return;
+    const id = selected.id;
     setPatients((prev) =>
       prev.map((p) =>
-        p.id === selected.id
-          ? { ...p, diagnosis, consultationNotes: notes }
-          : p
+        p.id === id ? { ...p, diagnosis, consultationNotes: notes } : p
       )
     );
     setSelected((prev) =>
       prev ? { ...prev, diagnosis, consultationNotes: notes } : prev
     );
+    try {
+      await fetch(`/api/doctor/patients/${id}/consultation`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ diagnosis, consultationNotes: notes }),
+      });
+    } catch (err) {
+      console.error("Failed to save consultation:", err);
+    }
   };
 
-  const handleAddPrescription = () => {
+  const handleAddPrescription = async () => {
     if (!selected || !medName.trim()) return;
+    const id = selected.id;
     const newItem: PrescriptionItem = {
       medication: medName.trim(),
       dosage: medDosage.trim() || "As directed",
       duration: medDuration.trim() || "7 days",
     };
+    const updatedPrescriptions = [...selected.prescriptions, newItem];
     setPatients((prev) =>
       prev.map((p) =>
-        p.id === selected.id
-          ? { ...p, prescriptions: [...p.prescriptions, newItem] }
-          : p
+        p.id === id ? { ...p, prescriptions: updatedPrescriptions } : p
       )
     );
     setSelected((prev) =>
-      prev
-        ? { ...prev, prescriptions: [...prev.prescriptions, newItem] }
-        : prev
+      prev ? { ...prev, prescriptions: updatedPrescriptions } : prev
     );
     setMedName("");
     setMedDosage("");
     setMedDuration("");
+    try {
+      await fetch(`/api/doctor/patients/${id}/consultation`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prescriptions: updatedPrescriptions }),
+      });
+    } catch (err) {
+      console.error("Failed to add prescription:", err);
+    }
   };
 
   return (

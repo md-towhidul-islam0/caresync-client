@@ -14,14 +14,10 @@ import {
   getDoctorOverviewStats,
   getDoctorPatients,
   getDoctorSlots,
-} from "@/data/doctor";
+} from "@/lib/doctor-db";
 import { StatusBadge } from "@/components/admin/status-badge";
 
-// TODO: DATABASE INTEGRATION
-// Replace mock service calls with server-side MongoDB queries:
-// - getDoctorOverviewStats() -> appointments, payments, reviews
-// - getDoctorPatients() -> appointments collection
-// - getDoctorSlots() -> doctor_schedules collection
+export const dynamic = "force-dynamic";
 
 export default async function DoctorOverviewPage() {
   const session = await auth.api.getSession({
@@ -33,11 +29,30 @@ export default async function DoctorOverviewPage() {
   const isVerified =
     user?.isVerified === true || user?.verificationStatus === "approved";
 
-  const stats = getDoctorOverviewStats();
-  const upcomingPatients = getDoctorPatients()
+  const doctorId = session?.user?.id ?? "";
+  const [stats, allPatients, allSlots] = doctorId
+    ? await Promise.all([
+        getDoctorOverviewStats(doctorId),
+        getDoctorPatients(doctorId),
+        getDoctorSlots(doctorId),
+      ])
+    : [
+        {
+          todayAppointments: 0,
+          pendingQueue: 0,
+          completedThisMonth: 0,
+          averageRating: 0,
+          totalReviews: 0,
+          monthlyEarnings: 0,
+        },
+        [],
+        [],
+      ];
+
+  const upcomingPatients = allPatients
     .filter((p) => p.status === "waiting" || p.status === "in_progress")
     .slice(0, 4);
-  const openSlots = getDoctorSlots().filter((s) => s.isAvailable).slice(0, 4);
+  const openSlots = allSlots.filter((s) => s.isAvailable).slice(0, 4);
 
   const kpis = [
     {
