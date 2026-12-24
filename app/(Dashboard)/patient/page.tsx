@@ -1,3 +1,6 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -8,27 +11,53 @@ import {
   ArrowUpRight,
   Stethoscope,
 } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 import {
-  getPatientDashboardStats,
-  getPatientAppointments,
-  getPatientPayments,
-} from "@/data/patient";
+  fetchPatientBookings,
+  fetchPatientPayments,
+} from "@/lib/patient-api";
+import type { PatientAppointment, PatientPayment } from "@/data/patient";
 import { StatusBadge } from "@/components/admin/status-badge";
 
-// TODO: DATABASE INTEGRATION
-// Replace mock service calls with server-side MongoDB queries scoped to session.user.id:
-// - getPatientDashboardStats() -> appointments, payments collections
-// - getPatientAppointments() -> appointments collection
-// - getPatientPayments() -> payments collection
-
 export default function PatientOverviewPage() {
-  const stats = getPatientDashboardStats();
-  const appointments = getPatientAppointments();
+  const { data: session } = useSession();
+  const [appointments, setAppointments] = useState<PatientAppointment[]>([]);
+  const [payments, setPayments] = useState<PatientPayment[]>([]);
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    let active = true;
+    Promise.all([
+      fetchPatientBookings(userId),
+      fetchPatientPayments(userId),
+    ]).then(([apts, pays]) => {
+      if (!active) return;
+      setAppointments(apts);
+      setPayments(pays);
+    });
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
+
+  const stats = {
+    totalAppointments: appointments.length,
+    upcomingAppointments: appointments.filter(
+      (a) => a.status === "Confirmed" || a.status === "Pending"
+    ).length,
+    completedAppointments: appointments.filter((a) => a.status === "Completed")
+      .length,
+    cancelledAppointments: appointments.filter((a) => a.status === "Cancelled")
+      .length,
+    totalAmountSpent: payments.reduce((sum, p) => sum + p.amount, 0),
+  };
+
   const nextAppointment = appointments.find(
     (a) => a.status === "Confirmed" || a.status === "Pending"
   );
   const recentAppointments = appointments.slice(0, 3);
-  const recentPayments = getPatientPayments().slice(0, 3);
+  const recentPayments = payments.slice(0, 3);
 
   const kpis = [
     {

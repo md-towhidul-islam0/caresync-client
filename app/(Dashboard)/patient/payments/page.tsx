@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Eye,
@@ -9,13 +9,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 import {
-  getPatientPayments,
   generatePaymentReceipt,
   type PatientPayment,
   type PatientPaymentMethod,
   type PatientPaymentStatus,
   type PaymentReceipt,
 } from "@/data/patient";
+import { useSession } from "@/lib/auth-client";
+import { fetchPatientPayments } from "@/lib/patient-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -78,8 +79,20 @@ function buildReceiptPdfBlob(receipt: PaymentReceipt): Blob {
 }
 
 export default function PatientPaymentsPage() {
-  // TODO: DATABASE INTEGRATION — Fetch from GET /api/patient/payments (scoped to session.user.id)
-  const payments = useMemo(() => getPatientPayments(), []);
+  const { data: session } = useSession();
+  const [payments, setPayments] = useState<PatientPayment[]>([]);
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    let active = true;
+    fetchPatientPayments(userId).then((data) => {
+      if (active) setPayments(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
     "all" | PatientPaymentStatus

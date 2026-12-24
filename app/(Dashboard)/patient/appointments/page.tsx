@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Search, Eye, XCircle } from "lucide-react";
 import {
-  getPatientAppointments,
   cancelPatientAppointment,
   type PatientAppointment,
   type PatientAppointmentStatus,
 } from "@/data/patient";
+import { useSession } from "@/lib/auth-client";
+import { fetchPatientBookings } from "@/lib/patient-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -15,10 +16,20 @@ import { AdminModal } from "@/components/admin/admin-modal";
 import { ToastViewport, useToast } from "@/components/ui/toast";
 
 export default function PatientAppointmentsPage() {
-  // TODO: DATABASE INTEGRATION — Fetch from GET /api/patient/appointments (scoped to session.user.id)
-  const [appointments, setAppointments] = useState<PatientAppointment[]>(() =>
-    getPatientAppointments()
-  );
+  const { data: session } = useSession();
+  const [appointments, setAppointments] = useState<PatientAppointment[]>([]);
+
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    let active = true;
+    fetchPatientBookings(userId).then((data) => {
+      if (active) setAppointments(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [session?.user?.id]);
   const [tab, setTab] = useState<"all" | "upcoming" | "completed">("all");
   const [statusFilter, setStatusFilter] = useState<
     "all" | PatientAppointmentStatus
