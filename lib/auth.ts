@@ -36,6 +36,8 @@ export const auth = betterAuth({
         additionalFields: {
             role: { type: "string", required: true, defaultValue: "patient" },
             phone: { type: "string", required: false },
+            isVerified: { type: "boolean", required: false, defaultValue: false },
+            verificationStatus: { type: "string", required: false, defaultValue: "unverified" },
         },
     },
 });

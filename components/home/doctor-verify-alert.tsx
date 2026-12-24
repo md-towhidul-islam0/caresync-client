@@ -12,11 +12,22 @@ type VerificationBannerState =
 async function getDoctorVerificationState(): Promise<VerificationBannerState> {
   const reqHeaders = await headers();
   const session = await auth.api.getSession({ headers: reqHeaders });
-  const user = session?.user as { id?: string; role?: string } | undefined;
-
+  const user = session?.user as
+    | {
+        id?: string;
+        role?: string;
+        isVerified?: boolean | string;
+        verificationStatus?: string;
+      }
+    | undefined;
   if (!user?.id || user.role !== "doctor") {
     return { kind: "hidden" };
   }
+
+  const fallbackState: VerificationBannerState =
+    user.isVerified === true || user.verificationStatus === "approved"
+      ? { kind: "hidden" }
+      : { kind: "unverified" };
 
   const apiBase =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
@@ -30,7 +41,7 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
     });
 
     if (!res.ok) {
-      return { kind: "hidden" };
+      return fallbackState;
     }
 
     const payload = (await res.json()) as {
@@ -38,15 +49,22 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
       data?: VerificationBannerState;
     };
 
-    return payload.data ?? { kind: "hidden" };
+    if (
+      !payload.data ||
+      (payload.data.kind === "hidden" && fallbackState.kind !== "hidden")
+    ) {
+      return fallbackState;
+    }
+
+    return payload.data;
   } catch {
-    return { kind: "hidden" };
+    return fallbackState;
   }
 }
 
 export async function DoctorVerifyAlert() {
   const state = await getDoctorVerificationState();
-
+  console.log(state)
   if (state.kind === "hidden") {
     return null;
   }

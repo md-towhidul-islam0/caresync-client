@@ -25,6 +25,7 @@ const specialtyLookup = {
 const doctorSummaryProjection = {
   _id: 0,
   id: { $toString: "$_id" },
+  userId: { $ifNull: [{ $toString: "$userId" }, { $toString: "$_id" }] },
   name: 1,
   qualifications: 1,
   specialtySlug: 1,

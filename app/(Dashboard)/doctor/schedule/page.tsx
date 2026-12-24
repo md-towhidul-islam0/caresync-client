@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ToastViewport, useToast } from "@/components/ui/toast";
+import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 
@@ -45,6 +46,8 @@ type AppointmentDuration = 15 | 20 | 30 | 45 | 60;
 
 export interface DoctorSchedule {
   id: string;
+  doctorId?: string;
+  doctorName?: string;
   title?: string;
   clinicName: string;
   clinicAddress: string;
@@ -160,7 +163,14 @@ function formatTime12h(time24: string): string {
 // ============================================================================
 
 export default function DoctorSchedulePage() {
+  const { data: session, isPending: isSessionPending } = useSession();
   const { toasts, toast, dismiss } = useToast();
+
+  const user = session?.user as
+    | { isVerified?: boolean; verificationStatus?: string }
+    | undefined;
+  const isVerified =
+    user?.isVerified === true || user?.verificationStatus === "approved";
 
   // TODO: DATABASE INTEGRATION — Replace with GET /api/doctor/schedule
   const [schedules, setSchedules] = useState<DoctorSchedule[]>([]);
@@ -193,6 +203,8 @@ export default function DoctorSchedulePage() {
 
   // Fetch schedules from GET /api/v1/schedule/getschedule
   useEffect(() => {
+    if (isSessionPending) return;
+
     const fetchSchedules = async () => {
       try {
         const apiBase =
@@ -207,10 +219,19 @@ export default function DoctorSchedulePage() {
             ? data.data
             : null;
         if (res.ok && rawList) {
-          const mapped: DoctorSchedule[] = rawList.map(
+          const doctorId = session?.user?.id;
+          const filtered = doctorId
+            ? rawList.filter(
+                (item: DoctorSchedule & { _id?: string }) =>
+                  item.doctorId === doctorId
+              )
+            : rawList;
+
+          const mapped: DoctorSchedule[] = filtered.map(
             (item: DoctorSchedule & { _id?: string }) => ({
               ...item,
               id: item.id ?? item._id ?? `sched-${Date.now()}`,
+              doctorName: item.doctorName ?? session?.user?.name ?? undefined,
             })
           );
           setSchedules(mapped);
@@ -223,7 +244,7 @@ export default function DoctorSchedulePage() {
     };
 
     fetchSchedules();
-  }, []);
+  }, [isSessionPending, session?.user?.id, session?.user?.name]);
 
   const resolvedClinicName = useMemo(() => {
     return selectedClinicOption === "__custom__"
@@ -354,16 +375,22 @@ export default function DoctorSchedulePage() {
 
     return null;
   };
-      const { 
-        data: session, 
-        isPending, //loading state
-        error, //error object
-        refetch //refetch the session
-    } = authClient.useSession() 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    if (!isVerified) {
+      const msg =
+        "Only verified doctors can add or update schedules. Please complete your verification first.";
+      setFormError(msg);
+      toast({
+        title: "Verification Required",
+        description: msg,
+        variant: "info",
+      });
+      return;
+    }
 
     const validationError = validateForm();
     if (validationError) {
@@ -414,6 +441,8 @@ export default function DoctorSchedulePage() {
         });
       } else {
         const payload = {
+          doctorId: session?.user?.id,
+          doctorName: session?.user?.name ?? undefined,
           title: title.trim() || undefined,
           clinicName: resolvedClinicName,
           clinicAddress: clinicAddress.trim(),
@@ -881,7 +910,16 @@ export default function DoctorSchedulePage() {
                 Cancel
               </Button>
             )}
-            <Button type="submit" disabled={isSubmitting} className="gap-2">
+            {!isSessionPending && !isVerified && (
+              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                Complete account verification to add or update schedules.
+              </p>
+            )}
+            <Button
+              type="submit"
+              disabled={isSubmitting || !isVerified}
+              className="gap-2"
+            >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : editingId ? (
@@ -946,6 +984,11 @@ export default function DoctorSchedulePage() {
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
+                      {(schedule.doctorName || session?.user?.name) && (
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Dr. {schedule.doctorName || session?.user?.name}
+                        </p>
+                      )}
                       {schedule.title && (
                         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                           {schedule.title}

@@ -51,12 +51,12 @@ function DoctorDetailItem({ label, value }: DoctorDetailItemProps) {
 }
 
 /** Clickable summary card for a top searched doctor; opens /specialists/[id]. */
-export function DoctorCard({ doctor }: { doctor: TopDoctor }) {
-  const { id, name, qualifications, specialtyName, workplace, workingArea, image } = doctor;
+export function DoctorCard({ doctor }: { doctor: TopDoctor & { userId?: string; _id?: string } }) {
+  const { id, userId, _id, name, qualifications, specialtyName, workplace, workingArea, image } = doctor;
 
   return (
     <Link
-      href={`/specialists/${id}`}
+      href={`/specialists/${userId}`}
       className="group flex h-full items-center gap-4 rounded-md bg-white p-5 text-left shadow-[2px_4px_14px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:-translate-y-1 focus-visible:shadow-[4px_16px_32px_rgba(22,65,147,0.18)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 sm:gap-6 sm:p-6 dark:bg-slate-900 dark:ring-slate-800"
     >
       <DoctorAvatar name={name} image={image} />

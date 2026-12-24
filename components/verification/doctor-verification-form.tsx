@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, FileText, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSession } from "@/lib/auth-client";
 
 interface DoctorVerificationFormProps {
   onBack: () => void;
@@ -45,6 +46,7 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
   });
 
   const router = useRouter();
+  const { data: session } = useSession();
   const [profileImagePreview, setProfileImagePreview] = useState<string | null>(null);
   const [profileImageName, setProfileImageName] = useState<string>("");
   const [licenseFiles, setLicenseFiles] = useState<File[]>([]);
@@ -124,6 +126,7 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          userId: session?.user?.id ?? "",
           image: profileImageName ? `/uploads/doctors/${profileImageName}` : null,
           documents: licenseFiles.map((file) => ({
             title: file.name,

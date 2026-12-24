@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import {
+  AlertTriangle,
   CalendarCheck,
   Clock,
   CheckCircle2,
@@ -7,6 +9,7 @@ import {
   ArrowUpRight,
   Star,
 } from "lucide-react";
+import { auth } from "@/lib/auth";
 import {
   getDoctorOverviewStats,
   getDoctorPatients,
@@ -20,7 +23,16 @@ import { StatusBadge } from "@/components/admin/status-badge";
 // - getDoctorPatients() -> appointments collection
 // - getDoctorSlots() -> doctor_schedules collection
 
-export default function DoctorOverviewPage() {
+export default async function DoctorOverviewPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const user = session?.user as
+    | { verificationStatus?: string; isVerified?: boolean }
+    | undefined;
+  const isVerified =
+    user?.isVerified === true || user?.verificationStatus === "approved";
+
   const stats = getDoctorOverviewStats();
   const upcomingPatients = getDoctorPatients()
     .filter((p) => p.status === "waiting" || p.status === "in_progress")
@@ -56,6 +68,32 @@ export default function DoctorOverviewPage() {
 
   return (
     <div className="space-y-6">
+      {!isVerified && (
+        <div
+          role="alert"
+          className="flex flex-col justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-900 sm:flex-row sm:items-center dark:text-amber-200"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <p className="text-sm font-semibold">
+                Your doctor account is not verified yet
+              </p>
+              <p className="text-xs text-amber-800/90 dark:text-amber-300/90">
+                Complete your verification to appear in public specialist listings and accept appointments.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/doctor/verify"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
+          >
+            Verify Now
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">

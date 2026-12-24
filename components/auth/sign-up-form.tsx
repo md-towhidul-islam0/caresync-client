@@ -150,6 +150,8 @@ export function SignUpForm() {
         password: values.password,
         phone: values.phone.trim(),
         role,
+        isVerified: false,
+        verificationStatus: "unverified",
       });
 
       if (error) {
@@ -169,6 +171,7 @@ export function SignUpForm() {
 
       toast({ title: "Account created", description: "Welcome to HealthHelp!" });
       router.push("/");
+      router.refresh();
     } catch {
       toast({
         title: "Something went wrong",
