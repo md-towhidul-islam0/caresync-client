@@ -543,16 +543,27 @@ export function DoctorSchedulesSection({
                   Close
                 </Button>
                 {!bookingConfirmed && (
-                  <Button
-                    type="button"
-                    disabled={!hasAvailableSlots(selectedSchedule)}
-                    onClick={handleBookAppointment}
-                    className="bg-teal-600 text-white hover:bg-teal-700"
-                  >
-                    {hasAvailableSlots(selectedSchedule)
-                      ? "Book Appointment"
-                      : "No Slots Available"}
-                  </Button>
+              //  <form  action="/api/checkout_sessions" method="POST">
+              //      <Button
+              //       type="button"
+              //       disabled={!hasAvailableSlots(selectedSchedule)}
+              //       // onClick={handleBookAppointment}
+              //       className="bg-teal-600 text-white hover:bg-teal-700"
+              //     >
+              //       {hasAvailableSlots(selectedSchedule)
+              //         ? "Book Appointment"
+              //         : "No Slots Available"}
+              //     </Button>
+              //  </form>
+                   <form action="/api/checkout_sessions" method="POST">
+      <section>
+        <button type="submit" role="link"
+                 className="bg-teal-600 text-white hover:bg-teal-700">
+          Checkout
+        </button>
+      </section>
+    </form>
+
                 )}
               </div>
             </div>

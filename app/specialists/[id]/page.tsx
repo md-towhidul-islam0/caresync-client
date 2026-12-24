@@ -29,6 +29,10 @@ export const dynamic = "force-dynamic";
 
 type DoctorPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    canceled?: string;
+    success?: string;
+  }>;
 };
 
 async function getDoctorSchedules(doctorId: string): Promise<ScheduleItem[]> {
@@ -113,12 +117,18 @@ export async function generateMetadata({ params }: DoctorPageProps): Promise<Met
   };
 }
 
-export default async function DoctorProfilePage({ params }: DoctorPageProps) {
+export default async function DoctorProfilePage({ params, searchParams, }: DoctorPageProps) {
   const { id } = await params;
   const [doctor, schedules] = await Promise.all([
     getDoctorByUserIdOrId(id),
     getDoctorSchedules(id),
   ]);
+  const { canceled, success } = await searchParams;
+  if (canceled) {
+    console.log(
+      'Order canceled -- continue to shop around and check out when you\'re ready.'
+    )
+  }
 
   if (!doctor) notFound();
 
