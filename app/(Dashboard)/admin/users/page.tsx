@@ -61,41 +61,42 @@ export default function AdminUsersPage() {
     });
   }, [users, search, roleFilter, statusFilter]);
 
-  // TODO: DATABASE INTEGRATION
-  // Collection: users
-  // Endpoint: PATCH /api/admin/users/[id]/role
-  // Fields: role ("patient" | "doctor" | "admin")
-  // Note: Server-side authorization must validate admin session; never trust client-side role state.
-  const handleRoleChange = (id: string, role: UserRole) => {
+  const handleRoleChange = async (id: string, role: UserRole) => {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)));
     setSelectedUser((prev) => (prev && prev.id === id ? { ...prev, role } : prev));
+    try {
+      await fetch(`${API_BASE}/api/v1/admin/users/${id}/role`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role }),
+      });
+    } catch {
+      // ignore network error
+    }
   };
 
-  // TODO: DATABASE INTEGRATION
-  // Collection: users
-  // Endpoint: PATCH /api/admin/users/[id]/status
-  // Fields: accountStatus ("active" | "suspended")
-  const handleToggleStatus = (id: string) => {
+  const handleToggleStatus = async (id: string) => {
+    const target = users.find((u) => u.id === id);
+    if (!target) return;
+    const nextStatus = target.accountStatus === "active" ? "suspended" : "active";
+
     setUsers((prev) =>
       prev.map((u) =>
-        u.id === id
-          ? {
-              ...u,
-              accountStatus:
-                u.accountStatus === "active" ? "suspended" : "active",
-            }
-          : u
+        u.id === id ? { ...u, accountStatus: nextStatus } : u
       )
     );
     setSelectedUser((prev) =>
-      prev && prev.id === id
-        ? {
-            ...prev,
-            accountStatus:
-              prev.accountStatus === "active" ? "suspended" : "active",
-          }
-        : prev
+      prev && prev.id === id ? { ...prev, accountStatus: nextStatus } : prev
     );
+    try {
+      await fetch(`${API_BASE}/api/v1/admin/users/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountStatus: nextStatus }),
+      });
+    } catch {
+      // ignore network error
+    }
   };
 
   return (
