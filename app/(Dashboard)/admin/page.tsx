@@ -8,20 +8,47 @@ import {
   Clock,
 } from "lucide-react";
 import {
-  getAdminDashboardStats,
-  getAdminMonthlyRevenue,
-  getAdminTopSpecialties,
-  getAdminTransactions,
+  type AdminDashboardStats,
+  type AdminMonthlyRevenue,
+  type AdminTopSpecialty,
+  type AdminTransactionRecord,
 } from "@/data/admin";
+import { API_BASE } from "@/lib/patient-api";
 import { fetchAdminDoctors } from "@/lib/doctors";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { StatusBadge } from "@/components/admin/status-badge";
 
 export default async function AdminOverviewPage() {
-  const stats = getAdminDashboardStats();
-  const monthlyRevenue = getAdminMonthlyRevenue();
-  const topSpecialties = getAdminTopSpecialties();
-  const recentTransactions = getAdminTransactions().slice(0, 5);
+  let stats: AdminDashboardStats = {
+    totalRevenue: 0,
+    revenueGrowthPercent: 0,
+    totalUsers: 0,
+    userGrowthPercent: 0,
+    activeAppointments: 0,
+    appointmentsToday: 0,
+    verifiedDoctors: 0,
+    pendingApplications: 0,
+  };
+  let monthlyRevenue: AdminMonthlyRevenue[] = [];
+  let topSpecialties: AdminTopSpecialty[] = [];
+  let recentTransactions: AdminTransactionRecord[] = [];
+
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/overview`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        stats = json.data.stats ?? stats;
+        monthlyRevenue = json.data.monthlyRevenue ?? [];
+        topSpecialties = json.data.topSpecialties ?? [];
+        recentTransactions = json.data.recentTransactions ?? [];
+      }
+    }
+  } catch {
+    // Fallback to empty defaults if API is unreachable
+  }
   let allDoctors: Awaited<ReturnType<typeof fetchAdminDoctors>> = [];
   try {
     allDoctors = await fetchAdminDoctors();
@@ -113,7 +140,7 @@ export default async function AdminOverviewPage() {
                 Last 6 months platform consultation revenue (BDT)
               </p>
             </div>
-            <StatusBadge label="Mock Aggregation" variant="info" />
+            <StatusBadge label="Live Data" variant="success" />
           </div>
           <RevenueChart data={monthlyRevenue} />
         </div>

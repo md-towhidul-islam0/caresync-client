@@ -1,20 +1,42 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Search, Eye, Ban, RotateCcw } from "lucide-react";
 import {
-  getAdminUsers,
   type AdminUserRecord,
   type UserRole,
 } from "@/data/admin";
+import { API_BASE } from "@/lib/patient-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { AdminModal } from "@/components/admin/admin-modal";
 
 export default function AdminUsersPage() {
-  // TODO: DATABASE INTEGRATION — Fetch users from GET /api/admin/users (users collection)
-  const [users, setUsers] = useState<AdminUserRecord[]>(() => getAdminUsers());
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadUsers() {
+      try {
+        setIsLoading(true);
+        const res = await fetch(`${API_BASE}/api/admin/users`, {
+          signal: controller.signal,
+        });
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          setUsers(json.data);
+        }
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadUsers();
+    return () => controller.abort();
+  }, []);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | UserRole>("all");
   const [statusFilter, setStatusFilter] = useState<

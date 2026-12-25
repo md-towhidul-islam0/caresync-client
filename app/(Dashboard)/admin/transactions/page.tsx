@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Search, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  getAdminTransactions,
   type AdminTransactionRecord,
   type PaymentMethod,
   type PaymentStatus,
 } from "@/data/admin";
+import { API_BASE } from "@/lib/patient-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -16,8 +16,26 @@ import { AdminModal } from "@/components/admin/admin-modal";
 const PAGE_SIZE = 4;
 
 export default function AdminTransactionsPage() {
-  // TODO: DATABASE INTEGRATION — Fetch transactions from GET /api/admin/transactions (payments collection)
-  const transactions = useMemo(() => getAdminTransactions(), []);
+  const [transactions, setTransactions] = useState<AdminTransactionRecord[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadTransactions() {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/transactions`, {
+          signal: controller.signal,
+        });
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          setTransactions(json.data);
+        }
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+      }
+    }
+    loadTransactions();
+    return () => controller.abort();
+  }, []);
   const [search, setSearch] = useState("");
   const [methodFilter, setMethodFilter] = useState<"all" | PaymentMethod>(
     "all"
