@@ -22,7 +22,7 @@ export default function AdminTransactionsPage() {
     const controller = new AbortController();
     async function loadTransactions() {
       try {
-        const res = await fetch(`${API_BASE}/api/admin/transactions`, {
+        const res = await fetch(`${API_BASE}/api/v1/admin/transactions`, {
           signal: controller.signal,
         });
         const json = await res.json();

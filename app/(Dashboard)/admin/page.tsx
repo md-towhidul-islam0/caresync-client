@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
   let recentTransactions: AdminTransactionRecord[] = [];
 
   try {
-    const res = await fetch(`${API_BASE}/api/admin/overview`, {
+    const res = await fetch(`${API_BASE}/api/v1/admin/overview`, {
       cache: "no-store",
     });
     if (res.ok) {

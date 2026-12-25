@@ -21,7 +21,7 @@ export default function AdminUsersPage() {
     async function loadUsers() {
       try {
         setIsLoading(true);
-        const res = await fetch(`${API_BASE}/api/admin/users`, {
+        const res = await fetch(`${API_BASE}/api/v1/admin/users`, {
           signal: controller.signal,
         });
         const json = await res.json();
