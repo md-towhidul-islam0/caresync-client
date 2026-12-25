@@ -15,6 +15,16 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { API_BASE } from "@/lib/patient-api";
+
+interface RecommendedDoctor {
+  id: string;
+  name: string;
+  specialty: string;
+  experienceYears: number;
+  consultationFee: number;
+  image?: string;
+}
 
 interface ChatMessage {
   id: string;
@@ -22,6 +32,8 @@ interface ChatMessage {
   content: string;
   timestamp: string;
   suggestedSpecialty?: string;
+  recommendedDepartment?: string;
+  recommendedDoctors?: RecommendedDoctor[];
 }
 
 const SUGGESTED_PROMPTS = [
@@ -70,28 +82,127 @@ function getAssistantReply(query: string): {
   };
 }
 
+function renderFormattedText(text: string) {
+  const lines = text.split("\n");
+  return lines.map((line, lineIdx) => {
+    const trimmed = line.trim();
+    const isBullet = /^[-*]\s+/.test(trimmed);
+    const content = isBullet ? trimmed.replace(/^[-*]\s+/, "") : line;
+
+    const parts = content
+      .split(/(\*\*\[[^\]]+\]\([^)]+\)\*\*|\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g)
+      .map((part, i) => {
+        const boldLinkMatch = part.match(/^\*\*\[([^\]]+)\]\(([^)]+)\)\*\*$/);
+        if (boldLinkMatch) {
+          return (
+            <Link
+              key={i}
+              href={boldLinkMatch[2]}
+              className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
+            >
+              {boldLinkMatch[1]}
+            </Link>
+          );
+        }
+        const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (linkMatch) {
+          return (
+            <Link
+              key={i}
+              href={linkMatch[2]}
+              className="font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+            >
+              {linkMatch[1]}
+            </Link>
+          );
+        }
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return (
+            <strong key={i} className="font-semibold">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+          return (
+            <em key={i} className="italic">
+              {part.slice(1, -1)}
+            </em>
+          );
+        }
+        return part;
+      });
+
+    if (isBullet) {
+      return (
+        <li key={lineIdx} className="ml-4 list-disc leading-relaxed">
+          {parts}
+        </li>
+      );
+    }
+
+    if (!trimmed) {
+      return <div key={lineIdx} className="h-2" />;
+    }
+
+    return (
+      <p key={lineIdx} className="leading-relaxed">
+        {parts}
+      </p>
+    );
+  });
+}
+
+const STORAGE_KEY = "healthhelp_ai_chat_messages";
+
+const INITIAL_MESSAGE: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Hello! I'm your HealthHelp AI Assistant. Describe your symptoms, ask a health question, or tell me what kind of care you're looking for, and I'll help guide you.",
+  timestamp: new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  }),
+};
+
 export default function AiHealthAssistantPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Hello! I'm your HealthHelp AI Assistant. Describe your symptoms, ask a health question, or tell me what kind of care you're looking for, and I'll help guide you.",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setIsHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages, isHydrated]);
+
+  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  const sendMessage = (text?: string) => {
+  const sendMessage = async (text?: string) => {
     const trimmed = (text ?? input).trim();
     if (!trimmed || isTyping) return;
 
@@ -105,29 +216,65 @@ export default function AiHealthAssistantPage() {
       }),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
     if (!text) setInput("");
     setIsTyping(true);
 
-    setTimeout(() => {
-      const reply = getAssistantReply(trimmed);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/ai/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextMessages.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        }),
+      });
+
+      const json = await res.json();
+      const replyText =
+        res.ok && json.success && json.data?.reply
+          ? json.data.reply
+          : json.message || "Sorry, I couldn't process your request right now.";
+
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content: reply.content,
-        suggestedSpecialty: reply.suggestedSpecialty,
+        content: replyText,
+        recommendedDepartment: json.data?.recommendedDepartment,
+        recommendedDoctors: json.data?.recommendedDoctors,
         timestamp: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
         }),
       };
       setMessages((prev) => [...prev, assistantMsg]);
+    } catch {
+      const errorMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: "assistant",
+        content:
+          "Unable to reach the AI service right now. Please check that the backend server is running and try again.",
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+    } finally {
       setIsTyping(false);
-    }, 600);
+    }
   };
 
   const handleClear = () => {
-    setMessages((prev) => prev.slice(0, 1));
+    setMessages([INITIAL_MESSAGE]);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   };
 
   return (
@@ -164,7 +311,7 @@ export default function AiHealthAssistantPage() {
             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
             Clear Chat
           </Button>
-          <Link href="/doctors">
+          <Link href="/specialists">
             <Button size="sm">
               <Stethoscope className="mr-1.5 h-3.5 w-3.5" />
               Find a Doctor
@@ -214,13 +361,72 @@ export default function AiHealthAssistantPage() {
                       : "bg-muted/60 text-foreground"
                   }`}
                 >
-                  <p className="leading-relaxed whitespace-pre-wrap">
-                    {msg.content}
-                  </p>
+                  <div className="space-y-1">
+                    {isUser ? (
+                      <p className="leading-relaxed whitespace-pre-wrap">
+                        {msg.content}
+                      </p>
+                    ) : (
+                      renderFormattedText(msg.content)
+                    )}
+                  </div>
+                  {msg.recommendedDoctors && msg.recommendedDoctors.length > 0 && !isUser && (
+                    <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
+                      <p className="text-xs font-semibold text-foreground">
+                        Recommended {msg.recommendedDepartment ?? ""} Doctors:
+                      </p>
+                      <div className="grid gap-2">
+                        {msg.recommendedDoctors.map((doc) => (
+                          <div
+                            key={doc.id}
+                            className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-3 text-foreground shadow-xs sm:flex-row sm:items-center"
+                          >
+                            <div className="flex items-center gap-3">
+                              {doc.image ? (
+                                <img
+                                  src={doc.image}
+                                  alt={doc.name}
+                                  className="h-10 w-10 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                  <Stethoscope className="h-5 w-5" />
+                                </div>
+                              )}
+                              <div>
+                                <p className="text-sm font-semibold">{doc.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {doc.specialty}
+                                  {doc.experienceYears > 0
+                                    ? ` • ${doc.experienceYears} yrs exp`
+                                    : ""}
+                                  {doc.consultationFee > 0
+                                    ? ` • ৳${doc.consultationFee}`
+                                    : ""}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Link href={`/specialists/${doc.id}`}>
+                                <Button size="sm" variant="outline" className="h-7 text-xs">
+                                  View Profile
+                                </Button>
+                              </Link>
+                              <Link href={`/specialists/${doc.id}`}>
+                                <Button size="sm" className="h-7 text-xs">
+                                  Book Appointment
+                                </Button>
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {msg.suggestedSpecialty && !isUser && (
                     <div className="pt-1">
                       <Link
-                        href="/doctors"
+                        href="/specialists"
                         className="inline-flex items-center gap-1.5 rounded-lg bg-background px-3 py-1.5 text-xs font-medium text-primary shadow-xs transition-colors hover:bg-accent"
                       >
                         Browse {msg.suggestedSpecialty} Specialists
