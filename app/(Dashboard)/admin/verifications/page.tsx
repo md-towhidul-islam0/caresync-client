@@ -29,7 +29,7 @@ interface VerificationDoc {
 interface DoctorApplication {
   id: string;
   userId: string;
-  fullName: string;
+  name: string;
   email: string;
   phone: string;
   specialtyName: string;
@@ -144,7 +144,7 @@ export default function AdminVerificationsPage() {
       const matchesStatus = statusFilter === "all" || app.status === statusFilter;
       const matchesQuery =
         !q ||
-        app.fullName.toLowerCase().includes(q) ||
+        app.name.toLowerCase().includes(q) ||
         app.email.toLowerCase().includes(q) ||
         app.specialtyName.toLowerCase().includes(q) ||
         app.licenseNumber.toLowerCase().includes(q);
@@ -348,7 +348,7 @@ export default function AdminVerificationsPage() {
             <tbody className="divide-y divide-border">
               {paginatedDoctors.map((doc) => (
                 <tr key={doc.id} className="hover:bg-muted/30">
-                  <td className="px-4 py-3 font-medium">{doc.fullName}</td>
+                  <td className="px-4 py-3 font-medium">{doc.name}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     <div>{doc.email}</div>
                     <div>{doc.phone}</div>
@@ -470,7 +470,7 @@ export default function AdminVerificationsPage() {
       <AdminModal
         open={Boolean(selectedDoctor)}
         onClose={() => setSelectedDoctor(null)}
-        title={selectedDoctor?.fullName ?? "Doctor Application"}
+        title={selectedDoctor?.name ?? "Doctor Application"}
         description={selectedDoctor?.specialtyName}
       >
         {selectedDoctor && (
@@ -515,7 +515,7 @@ export default function AdminVerificationsPage() {
                     type: "reject",
                     targetType: "doctor",
                     id: selectedDoctor.id,
-                    name: selectedDoctor.fullName,
+                    name: selectedDoctor.name,
                   })
                 }
               >
@@ -528,7 +528,7 @@ export default function AdminVerificationsPage() {
                     type: "approve",
                     targetType: "doctor",
                     id: selectedDoctor.id,
-                    name: selectedDoctor.fullName,
+                    name: selectedDoctor.name,
                   })
                 }
               >

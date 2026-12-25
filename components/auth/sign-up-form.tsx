@@ -7,6 +7,7 @@ import { CircleCheck, LoaderCircle, ShieldCheck, Stethoscope, UserRound } from "
 import { Field } from "@/components/auth/field";
 import { GoogleButton } from "@/components/auth/google-button";
 import { ImageUpload } from "@/components/auth/image-upload";
+import { uploadImageToImgbb } from "@/lib/upload";
 import { useOAuthErrorToast } from "@/components/auth/use-oauth-error";
 import { ToastViewport, useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -143,13 +144,17 @@ export function SignUpForm() {
     setSubmitting(true);
 
     try {
-      // ImgBB is not wired up yet, so `image` is omitted until `handleImageUpload` returns a URL.
+      let imageUrl: string | undefined;
+      if (avatarFile) {
+        imageUrl = await uploadImageToImgbb(avatarFile);
+      }
       const { error } = await authClient.signUp.email({
         name: values.name.trim(),
         email: values.email.trim(),
         password: values.password,
         phone: values.phone.trim(),
         role,
+        image: imageUrl,
         isVerified: false,
         verificationStatus: "unverified",
       });

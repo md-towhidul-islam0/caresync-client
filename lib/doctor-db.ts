@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
 
 export type AppointmentStatus =
@@ -166,10 +167,31 @@ export async function getDoctorPatients(
 ): Promise<DoctorPatientQueueItem[]> {
   const db = await getDb();
   const bookingsCol = db.collection("booking");
+  const paymentsCol = db.collection("payment");
+
+  const paidPayments = await paymentsCol
+    .find({
+      doctorId,
+      paymentStatus: "paid",
+      patientId: { $ne: doctorId },
+    })
+    .project({ bookingId: 1 })
+    .toArray();
+
+  const paidBookingIds = paidPayments
+    .map((p) => String(p.bookingId ?? ""))
+    .filter((id) => ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
+
+  if (paidBookingIds.length === 0) {
+    return [];
+  }
 
   const docs = await bookingsCol
     .find({
+      _id: { $in: paidBookingIds },
       doctorId,
+      patientId: { $ne: doctorId },
       bookingStatus: { $ne: "expired" },
     })
     .sort({ appointmentDate: -1, startTime: 1, createdAt: -1 })

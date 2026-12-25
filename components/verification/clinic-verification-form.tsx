@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, FileText, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { uploadImageToImgbb } from "@/lib/upload";
 import { Input } from "@/components/ui/input";
 import { authClient, useSession } from "@/lib/auth-client";
 
@@ -64,11 +65,19 @@ export function ClinicVerificationForm({ onBack }: ClinicVerificationFormProps) 
     }
   };
 
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [logoUrl, setLogoUrl] = useState<string | undefined>(undefined);
+
+  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setLogoName(file.name);
     setLogoPreview(URL.createObjectURL(file));
+    try {
+      const url = await uploadImageToImgbb(file);
+      setLogoUrl(url);
+    } catch {
+      // ignore upload error on optional logo
+    }
   };
 
   const handleRegistrationDocsChange = (e: React.ChangeEvent<HTMLInputElement>) => {

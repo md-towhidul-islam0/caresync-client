@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, FileText, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { uploadImageToImgbb } from "@/lib/upload";
 import { Input } from "@/components/ui/input";
 import { authClient, useSession } from "@/lib/auth-client";
 
@@ -12,7 +13,7 @@ interface DoctorVerificationFormProps {
 }
 
 interface DoctorFormValues {
-  fullName: string;
+  name: string;
   email: string;
   phone: string;
   qualifications: string;
@@ -32,7 +33,7 @@ const PHONE_REGEX = /^[+]?[\d\s\-()]{8,20}$/;
 
 export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) {
   const [values, setValues] = useState<DoctorFormValues>({
-    fullName: "",
+    name: "",
     email: "",
     phone: "",
     qualifications: "",
@@ -62,12 +63,23 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
     }
   };
 
-  const handleProfileImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [profileImageUrl, setProfileImageUrl] = useState<string | undefined>(undefined);
+
+  const handleProfileImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setProfileImageName(file.name);
     setProfileImagePreview(URL.createObjectURL(file));
     setErrors((prev) => ({ ...prev, profileImage: undefined }));
+    try {
+      const url = await uploadImageToImgbb(file);
+      setProfileImageUrl(url);
+    } catch {
+      setErrors((prev) => ({
+        ...prev,
+        profileImage: "Failed to upload image. Please try again.",
+      }));
+    }
   };
 
   const handleLicenseDocsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -80,7 +92,7 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
   const validate = (): boolean => {
     const nextErrors: DoctorFormErrors = {};
 
-    if (!values.fullName.trim()) nextErrors.fullName = "Full name is required.";
+    if (!values.name.trim()) nextErrors.name = "Full name is required.";
     if (!values.email.trim()) {
       nextErrors.email = "Email is required.";
     } else if (!EMAIL_REGEX.test(values.email.trim())) {
@@ -189,12 +201,12 @@ export function DoctorVerificationForm({ onBack }: DoctorVerificationFormProps) 
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-foreground">Full Name *</label>
           <Input
-            value={values.fullName}
-            onChange={(e) => handleChange("fullName", e.target.value)}
+            value={values.name}
+            onChange={(e) => handleChange("name", e.target.value)}
             placeholder="Dr. Farhana Rahman"
-            aria-invalid={Boolean(errors.fullName)}
+            aria-invalid={Boolean(errors.name)}
           />
-          {errors.fullName && <p className="text-xs text-destructive">{errors.fullName}</p>}
+          {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
         </div>
 
         <div className="space-y-1.5">
