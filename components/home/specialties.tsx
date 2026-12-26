@@ -5,7 +5,7 @@ import { Stethoscope } from "lucide-react";
 import { SectionMessage } from "@/components/home/section-message";
 import { SpecialtyCard } from "@/components/home/specialty-card";
 import { useApi } from "@/hooks/use-api";
-import type { Specialty } from "@/lib/specialties";
+import { resolveSpecialtyIcons, type Specialty } from "@/lib/specialties";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 const SPECIALTIES_URL = `${API_BASE_URL}/api/v1/doctor`;
@@ -16,13 +16,39 @@ const GRID_CLASS =
 
 function SpecialtyCardSkeleton() {
   return (
-    <div className="flex h-full min-h-[14.5rem] animate-pulse flex-col items-center rounded-xs bg-white px-5 py-8 shadow-[3px_5px_14px_rgba(15,23,42,0.08)] motion-reduce:animate-none lg:py-9">
-      <span className="mb-5 block size-18 shrink-0 rounded-full bg-slate-100" />
-      <span className="block h-5 w-32 rounded bg-slate-100" />
-      <span className="mt-4 block h-3 w-full max-w-[15rem] rounded bg-slate-100" />
-      <span className="mt-2 block h-3 w-4/5 max-w-[12rem] rounded bg-slate-100" />
+    <div className="flex h-full min-h-[14.5rem] animate-pulse flex-col items-center rounded-xs bg-white px-5 py-8 shadow-[3px_5px_14px_rgba(15,23,42,0.08)] motion-reduce:animate-none lg:py-9 dark:bg-slate-900 dark:shadow-none">
+      <span className="mb-5 block size-18 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800" />
+      <span className="block h-5 w-32 rounded bg-slate-100 dark:bg-slate-800" />
+      <span className="mt-4 block h-3 w-full max-w-[15rem] rounded bg-slate-100 dark:bg-slate-800" />
+      <span className="mt-2 block h-3 w-4/5 max-w-[12rem] rounded bg-slate-100 dark:bg-slate-800" />
     </div>
   );
+}
+
+function buildSpecialties(docs: Array<Record<string, unknown>>): Specialty[] {
+  const grouped = docs.reduce((map, doc) => {
+    const slug = String(doc.specialtySlug ?? doc.specialization ?? "general");
+    const name = String(doc.specialtyName ?? doc.specialization ?? slug);
+    const existing = map.get(slug);
+    if (existing) {
+      existing.doctorCount += 1;
+    } else {
+      map.set(slug, {
+        slug,
+        name,
+        description: `Consult with verified ${name} specialists.`,
+        // Keep the raw stored key here; icons are resolved together below so
+        // unrecognized entries can be given distinct fallback glyphs.
+        icon: typeof doc.specialtyIcon === "string" ? doc.specialtyIcon : "",
+        doctorCount: 1,
+      });
+    }
+    return map;
+  }, new Map<string, Specialty>());
+
+  const entries = Array.from(grouped.values());
+  const icons = resolveSpecialtyIcons(entries);
+  return entries.map((specialty, index) => ({ ...specialty, icon: icons[index] }));
 }
 
 /** "View Doctors by Specialties" — specialties and live doctor counts fetched from MongoDB via the API. */
@@ -30,27 +56,7 @@ export function Specialties() {
   const { state, retry } = useApi<Array<Record<string, unknown>>>(SPECIALTIES_URL);
 
   const specialties: Specialty[] =
-    state.status === "success"
-      ? Array.from(
-          state.data.reduce((map, doc) => {
-            const slug = String(doc.specialtySlug ?? doc.specialization ?? "general");
-            const name = String(doc.specialtyName ?? doc.specialization ?? slug);
-            const existing = map.get(slug);
-            if (existing) {
-              existing.doctorCount += 1;
-            } else {
-              map.set(slug, {
-                slug,
-                name,
-                description: `Consult with verified ${name} specialists.`,
-                icon: String(doc.specialtyIcon ?? "stethoscope"),
-                doctorCount: 1,
-              });
-            }
-            return map;
-          }, new Map<string, Specialty>()).values()
-        )
-      : [];
+    state.status === "success" ? buildSpecialties(state.data) : [];
 
   return (
     <section
@@ -60,8 +66,8 @@ export function Specialties() {
     >
       {/* Soft ambient glows keep the flat reference background feeling airy. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-24 -right-24 size-96 rounded-full bg-cyan-100/60 blur-3xl" />
-        <div className="absolute -bottom-32 -left-24 size-96 rounded-full bg-teal-100/50 blur-3xl" />
+        <div className="absolute -top-24 -right-24 size-96 rounded-full bg-cyan-100/60 blur-3xl dark:bg-cyan-500/10" />
+        <div className="absolute -bottom-32 -left-24 size-96 rounded-full bg-teal-100/60 blur-3xl dark:bg-teal-500/10" />
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -72,7 +78,7 @@ export function Specialties() {
           >
             View Doctors by Specialties
           </h2>
-          <p className="mt-3 pl-[0.32em] text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+          <p className="mt-3 pl-[0.32em] text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
             Specialties
           </p>
         </header>

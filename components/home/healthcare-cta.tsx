@@ -76,7 +76,7 @@ export function HealthcareCta() {
       </section>
 
       {/* Thin pale strip beneath the banner, matching the reference rhythm. */}
-      <div aria-hidden="true" className="h-3 bg-[#edf8fa]" />
+      <div aria-hidden="true" className="h-3 bg-[#edf8fa] dark:bg-slate-900" />
     </>
   );
 }

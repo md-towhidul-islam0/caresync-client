@@ -159,19 +159,19 @@ export function SignInForm() {
           <button
             type="button"
             onClick={handleForgotPassword}
-            className="text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+            className="text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
           >
             Forgot password?
           </button>
         }
       />
 
-      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-600 select-none">
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-600 select-none dark:text-slate-300">
         <input
           type="checkbox"
           checked={values.remember}
           onChange={(event) => update("remember", event.target.checked)}
-          className="size-4 rounded border-slate-300 accent-blue-600"
+          className="size-4 rounded border-slate-300 accent-blue-600 dark:border-slate-600 dark:accent-blue-500"
         />
         Remember me
       </label>
@@ -179,16 +179,16 @@ export function SignInForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md disabled:pointer-events-none disabled:opacity-70"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md disabled:pointer-events-none disabled:opacity-70 dark:bg-blue-500 dark:shadow-blue-500/20 dark:hover:bg-blue-600"
       >
         {submitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
         {submitting ? "Signing in..." : "Sign In"}
       </button>
 
-      <div className="flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
+      <div className="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         or
-        <span className="h-px flex-1 bg-slate-200" />
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
 
       <GoogleButton
@@ -198,11 +198,11 @@ export function SignInForm() {
         onClick={handleGoogleSignIn}
       />
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
         New to HealthHelp?{" "}
         <Link
           href="/sign-up"
-          className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+          className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
         >
           Create an account
         </Link>

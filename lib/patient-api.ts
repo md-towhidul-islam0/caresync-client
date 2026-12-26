@@ -38,19 +38,21 @@ export function mapBookingToAppointment(
     status = aptDateTime < new Date() ? "Completed" : "Confirmed";
   }
 
+  const mode = b.consultationType === "online" ? "Online" : "In-Person";
+
   return {
     id: b._id,
     appointmentId: b.bookingReference,
-    patientId: b.patientId,
-    patientName: b.patientName,
-    doctorId: b.doctorId,
     doctorName: b.doctorName,
-    specialty: b.specialty,
-    clinicName: b.clinicName,
+    doctorAvatarUrl: "",
+    doctorSpecialization: b.specialty || "General Consultation",
+    hospitalName:
+      b.clinicName ||
+      b.chamberAddress ||
+      (mode === "Online" ? "Online Video Consultation" : "HealthHelp"),
     date: b.appointmentDate,
     time: b.startTime,
-    consultationType:
-      b.consultationType === "online" ? "Online" : "In-Person",
+    mode,
     fee: b.consultationFee,
     status,
     notes:
@@ -69,12 +71,10 @@ export function mapPaymentRecord(p: ApiPaymentRecord): PatientPayment {
     transactionId:
       p.stripePaymentIntentId || p.stripeSessionId || p.bookingReference,
     appointmentId: p.bookingReference,
-    patientId: p.patientId,
-    patientName: p.patientName,
     doctorName: p.doctorName,
     amount: p.amount,
     currency: p.currency || "BDT",
-    paymentMethod: p.paymentMethod === "sslcommerz" ? "Card" : "Stripe",
+    paymentMethod: p.paymentMethod === "sslcommerz" ? "SSLCommerz" : "Stripe",
     paymentStatus: "Successful",
     transactionDate: paidDate,
     consultationDate: paidDate,

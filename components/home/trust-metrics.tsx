@@ -1,267 +1,263 @@
-"use client";
+"use client"
 
-import { useCallback, useEffect, useState } from "react";
-import {
-  Activity,
-  Award,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Quote,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
+import { Info, MessageSquareQuote } from "lucide-react"
+import { motion } from "framer-motion"
+import { SectionMessage } from "@/components/home/section-message"
+import { TestimonialSlider } from "@/components/home/testimonial-slider"
+import { TrustMetricCard } from "@/components/home/trust-metric-card"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
+import { useApi } from "@/hooks/use-api"
+import { EASE_OUT } from "@/lib/motion"
+import type { TrustPayload } from "@/lib/trust"
 
-interface TrustMetric {
-  label: string;
-  value: string;
-  detail: string;
-  icon: typeof Activity;
+const TRUST_URL = "/api/home/trust"
+
+function PlusMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M9.2 2.2h5.6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v5.6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1H9.2a1 1 0 0 1-1-1v-5h-5a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1h5v-5a1 1 0 0 1 1-1Z" />
+    </svg>
+  )
 }
 
-interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  department: string;
-  rating: number;
-  quote: string;
-  initials: string;
+function getDisclosure(hasDemoMetrics: boolean, hasDemoTestimonials: boolean) {
+  if (hasDemoMetrics && hasDemoTestimonials) {
+    return "Metrics and patient stories tagged Demo are illustrative placeholders, not real figures or patient records. Metrics tagged Live are calculated from HealthHelp's database."
+  }
+  if (hasDemoMetrics) {
+    return "Metrics tagged Demo are illustrative placeholders, not real figures. Patient stories are sourced from HealthHelp's database."
+  }
+  if (hasDemoTestimonials) {
+    return "Patient stories tagged Demo are illustrative sample stories, not real patient records. Metrics are calculated from HealthHelp's database."
+  }
+  return "All figures and patient stories shown are calculated from HealthHelp's database."
 }
 
-/** Clearly identified demo metrics until live platform analytics are connected. */
-const DEMO_METRICS: TrustMetric[] = [
-  {
-    value: "10,000+",
-    label: "Consultations",
-    detail: "In-person & online visits",
-    icon: Activity,
-  },
-  {
-    value: "98.4%",
-    label: "Satisfaction",
-    detail: "Verified patient feedback",
-    icon: Award,
-  },
-  {
-    value: "150+",
-    label: "Verified Specialists",
-    detail: "BMDC-registered doctors",
-    icon: ShieldCheck,
-  },
-  {
-    value: "< 5 min",
-    label: "Avg. Booking Time",
-    detail: "Instant slot confirmation",
-    icon: Clock,
-  },
-];
+function TrustSkeleton() {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">
+        Loading trust metrics and patient feedback…
+      </span>
+      <div
+        aria-hidden="true"
+        className="animate-pulse motion-reduce:animate-none"
+      >
+        <div className="relative rounded-[1.75rem] bg-[#08376b] px-5 pt-6 pb-24 shadow-[0_28px_70px_-30px_rgba(8,55,107,0.65)] ring-1 ring-white/10 sm:px-8 sm:pt-8 sm:pb-28 lg:px-10 lg:pt-9">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="h-3 w-40 rounded bg-white/15" />
+            <span className="h-3 w-52 rounded bg-white/10" />
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-7 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div
+                key={index}
+                className="rounded-xl bg-white/[0.07] p-4 ring-1 ring-white/10 sm:p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="size-10 rounded-full bg-white/10" />
+                  <span className="h-4 w-12 rounded-full bg-white/10" />
+                </div>
+                <span className="mt-4 block h-2.5 w-24 rounded bg-white/10" />
+                <span className="mt-2 block h-8 w-28 max-w-full rounded bg-white/15" />
+                <span className="mt-2 block h-2.5 w-32 max-w-full rounded bg-white/10" />
+              </div>
+            ))}
+          </div>
+          <span className="mt-5 block h-11 w-full rounded-xl bg-white/[0.06] sm:mt-6" />
+        </div>
 
-/** Clearly identified demo testimonials until patient review endpoints are connected. */
-const DEMO_TESTIMONIALS: Testimonial[] = [
-  {
-    id: "demo-1",
-    name: "Nusrat Jahan",
-    role: "Cardiology Patient",
-    department: "Cardiology",
-    rating: 5,
-    quote:
-      "Finding a senior cardiologist and booking an evening chamber slot took less than three minutes. The confirmation and clinic directions were crystal clear.",
-    initials: "NJ",
-  },
-  {
-    id: "demo-2",
-    name: "Tanvir Ahmed",
-    role: "Parent & Patient",
-    department: "Pediatrics",
-    rating: 5,
-    quote:
-      "We needed a pediatric consultation urgently. HealthHelp showed real-time availability so we didn't have to wait in a crowded queue.",
-    initials: "TA",
-  },
-  {
-    id: "demo-3",
-    name: "Farhana Rahman",
-    role: "Dermatology Patient",
-    department: "Dermatology",
-    rating: 5,
-    quote:
-      "Transparent consultation fees, instant payment receipt, and a very attentive specialist. Everything felt organized and trustworthy.",
-    initials: "FR",
-  },
-];
+        <div className="relative z-10 mx-auto -mt-10 w-[calc(100%-1rem)] max-w-5xl rounded-[1.5rem] bg-white p-5 shadow-[0_24px_60px_-24px_rgba(8,55,107,0.35)] ring-1 ring-slate-900/[0.05] sm:-mt-14 sm:w-[calc(100%-3rem)] sm:p-8 lg:p-10 dark:bg-slate-950 dark:ring-slate-800">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="h-4 w-24 rounded bg-slate-100 dark:bg-slate-800" />
+            <span className="h-5 w-36 rounded-full bg-slate-100 dark:bg-slate-800" />
+          </div>
+          <div className="mt-5 space-y-2.5">
+            <span className="block h-4 w-full rounded bg-slate-100 dark:bg-slate-800" />
+            <span className="block h-4 w-11/12 rounded bg-slate-100 dark:bg-slate-800" />
+            <span className="block h-4 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
+          </div>
+          <div className="mt-6 flex items-center gap-3.5">
+            <span className="size-12 rounded-full bg-slate-100 sm:size-14 dark:bg-slate-800" />
+            <div className="space-y-2">
+              <span className="block h-3 w-28 rounded bg-slate-100 dark:bg-slate-800" />
+              <span className="block h-2.5 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
-/** "Trust Metrics & Patient Feedback" — healthcare metrics banner + animated testimonial slider. */
+function TrustContent({ data }: { data: TrustPayload }) {
+  const { metrics, testimonials } = data
+  const hasDemoMetrics = metrics.some((metric) => metric.source === "demo")
+  const hasDemoTestimonials = testimonials.some(
+    (testimonial) => testimonial.source === "demo"
+  )
+
+  return (
+    <>
+      {/* Trust Metrics Banner */}
+      <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#08376b] px-5 pt-6 pb-24 shadow-[0_28px_70px_-30px_rgba(8,55,107,0.65)] ring-1 ring-white/10 sm:px-8 sm:pt-8 sm:pb-28 lg:px-10 lg:pt-9">
+        {/* Layered glows + medical plus marks add depth to the navy banner */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(20,184,166,0.34),transparent_52%),radial-gradient(ellipse_at_bottom_right,rgba(37,99,235,0.38),transparent_55%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:22px_22px] opacity-[0.14]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 text-white/[0.06]"
+        >
+          <PlusMark className="absolute -top-3 -right-2 size-24 rotate-12 sm:size-32" />
+          <PlusMark className="absolute -bottom-5 left-[6%] hidden size-20 -rotate-12 sm:block" />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.22em] text-teal-200 uppercase">
+            <span aria-hidden="true" className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-300 opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-2 rounded-full bg-teal-300" />
+            </span>
+            HealthHelp in numbers
+          </p>
+          <ul
+            aria-label="Content source key"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-blue-100/80"
+          >
+            <li className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-teal-300"
+              />
+              Live from database
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-amber-300"
+              />
+              Demo placeholder
+            </li>
+          </ul>
+        </div>
+
+        {metrics.length > 0 ? (
+          <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-7 lg:grid-cols-4">
+            {metrics.map((metric, index) => (
+              <TrustMetricCard key={metric.id} metric={metric} index={index} />
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-6 rounded-xl bg-white/[0.06] p-5 text-sm text-blue-100/80 ring-1 ring-white/10">
+            Platform metrics are being prepared and will appear here shortly.
+          </p>
+        )}
+
+        <p className="mt-5 flex items-start gap-2.5 rounded-xl bg-white/[0.06] px-3.5 py-3 text-xs leading-5 text-blue-100/85 ring-1 ring-white/10 sm:mt-6 sm:px-4">
+          <Info
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-teal-300"
+          />
+          <span>{getDisclosure(hasDemoMetrics, hasDemoTestimonials)}</span>
+        </p>
+      </div>
+
+      {/* Animated Testimonial Slider */}
+      {testimonials.length > 0 ? (
+        <TestimonialSlider testimonials={testimonials} />
+      ) : (
+        <div className="relative z-10 mx-auto -mt-10 max-w-5xl sm:-mt-14">
+          <SectionMessage
+            tone="empty"
+            icon={MessageSquareQuote}
+            title="No patient testimonials yet"
+            description="Patient stories will appear here as soon as real reviews are collected."
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+/** "Trust Metrics & Patient Feedback" — live/demo metrics banner + Framer Motion testimonial slider. */
 export function TrustMetrics() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const { state, retry } = useApi<TrustPayload>(TRUST_URL)
+  const reduce = usePrefersReducedMotion()
 
-  const total = DEMO_TESTIMONIALS.length;
-
-  const goToNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % total);
-  }, [total]);
-
-  const goToPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(goToNext, 6000);
-    return () => clearInterval(timer);
-  }, [isPaused, goToNext]);
-
-  const active = DEMO_TESTIMONIALS[activeIndex];
+  const heading = (
+    <>
+      <p className="pl-[0.32em] text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
+        Trusted Care
+      </p>
+      <h2
+        id="trust-metrics-heading"
+        className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem] dark:text-white"
+      >
+        Trust Metrics &amp; Patient Feedback
+      </h2>
+      <p className="mx-auto mt-3.5 max-w-xl text-sm leading-6 text-slate-600 sm:text-[15px] dark:text-slate-300">
+        A transparent look at our growing care network and the experiences
+        patients share.
+      </p>
+    </>
+  )
 
   return (
     <section
       id="trust-metrics"
       aria-labelledby="trust-metrics-heading"
-      className="relative isolate overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:py-24 dark:bg-slate-900"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf8fa] py-16 sm:py-20 lg:scroll-mt-28 lg:py-24 dark:bg-slate-900"
     >
       {/* Soft ambient glows matching the Specialties section */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-24 -left-24 size-96 rounded-full bg-cyan-100/60 blur-3xl" />
-        <div className="absolute -bottom-28 -right-24 size-96 rounded-full bg-teal-100/50 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <div className="absolute -top-24 -left-24 size-96 rounded-full bg-cyan-100/60 blur-3xl dark:bg-cyan-500/10" />
+        <div className="absolute -right-24 -bottom-28 size-96 rounded-full bg-teal-100/50 blur-3xl dark:bg-teal-500/10" />
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto max-w-2xl text-center">
-          <p className="pl-[0.32em] text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
-            Trusted Care
-          </p>
-          <h2
-            id="trust-metrics-heading"
-            className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl lg:text-[2.75rem] dark:text-white"
+        {reduce ? (
+          <header className="mx-auto max-w-2xl text-center">{heading}</header>
+        ) : (
+          <motion.header
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.5, ease: EASE_OUT }}
+            className="mx-auto max-w-2xl text-center"
           >
-            Trust Metrics &amp; Patient Feedback
-          </h2>
-          <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-            Sample platform metrics &amp; demo patient reviews
-          </p>
-        </header>
+            {heading}
+          </motion.header>
+        )}
 
-        {/* Trust Metrics Banner */}
-        <div className="mt-10 rounded-md bg-[#08376b] p-6 shadow-[0_18px_40px_-15px_rgba(8,55,107,0.45)] sm:p-8 lg:mt-12 lg:p-10">
-          <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-            {DEMO_METRICS.map((metric) => {
-              const Icon = metric.icon;
-              return (
-                <div
-                  key={metric.label}
-                  className="flex items-start gap-4 rounded-sm bg-white/[0.06] p-4 ring-1 ring-white/10 transition-colors duration-200 hover:bg-white/[0.1]"
-                >
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-300">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <dt className="text-xs font-semibold tracking-wider text-teal-300 uppercase">
-                      {metric.label}
-                    </dt>
-                    <dd className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                      {metric.value}
-                    </dd>
-                    <p className="mt-0.5 text-xs text-blue-100/80">{metric.detail}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </dl>
-        </div>
-
-        {/* Animated Testimonial Slider */}
-        <div
-          className="mx-auto mt-10 max-w-3xl lg:mt-12"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <div className="relative overflow-hidden rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] sm:p-8 lg:p-10 dark:bg-slate-950 dark:ring-slate-800">
-            <Quote
-              aria-hidden="true"
-              className="absolute top-6 right-6 size-10 text-teal-100 sm:size-12"
+        <div className="mt-10 lg:mt-12">
+          {state.status === "loading" ? (
+            <TrustSkeleton />
+          ) : state.status === "error" ? (
+            <SectionMessage
+              tone="error"
+              title="Unable to load trust metrics"
+              description={state.message}
+              onRetry={retry}
             />
-
-            <div
-              key={active.id}
-              className="animate-in fade-in slide-in-from-right-2 duration-300 motion-reduce:animate-none"
-            >
-              {/* Star Rating */}
-              <div
-                className="flex items-center gap-1 text-amber-400"
-                aria-label={`Rated ${active.rating} out of 5 stars`}
-              >
-                {Array.from({ length: active.rating }, (_, i) => (
-                  <Star key={i} className="size-4 fill-current" aria-hidden="true" />
-                ))}
-                <span className="ml-2 rounded-full bg-[#edf8fa] px-2.5 py-0.5 text-[11px] font-semibold text-teal-700">
-                  Demo Review · {active.department}
-                </span>
-              </div>
-
-              {/* Quote */}
-              <blockquote className="mt-4 text-base leading-7 font-medium text-slate-700 sm:text-lg sm:leading-8 dark:text-slate-200">
-                &ldquo;{active.quote}&rdquo;
-              </blockquote>
-
-              {/* Patient Info */}
-              <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
-                <div className="flex items-center gap-3.5">
-                  <div
-                    aria-hidden="true"
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-900 text-sm font-bold text-white"
-                  >
-                    {active.initials}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-blue-900 dark:text-white">{active.name}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{active.role}</p>
-                  </div>
-                </div>
-
-                {/* Navigation Controls */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={goToPrev}
-                    aria-label="Previous testimonial"
-                    className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-                  >
-                    <ChevronLeft className="size-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goToNext}
-                    aria-label="Next testimonial"
-                    className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-                  >
-                    <ChevronRight className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Pagination Dots */}
-            <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Testimonials">
-              {DEMO_TESTIMONIALS.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeIndex}
-                  aria-label={`Show testimonial from ${item.name}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === activeIndex
-                      ? "w-6 bg-teal-600"
-                      : "w-2 bg-slate-200 hover:bg-slate-300"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
+          ) : (
+            <TrustContent data={state.data} />
+          )}
         </div>
       </div>
     </section>
-  );
+  )
 }

@@ -471,7 +471,6 @@ export default function AdminVerificationsPage() {
         open={Boolean(selectedDoctor)}
         onClose={() => setSelectedDoctor(null)}
         title={selectedDoctor?.name ?? "Doctor Application"}
-        description={selectedDoctor?.specialtyName}
       >
         {selectedDoctor && (
           <div className="space-y-4 text-sm">
@@ -545,7 +544,6 @@ export default function AdminVerificationsPage() {
         open={Boolean(selectedClinic)}
         onClose={() => setSelectedClinic(null)}
         title={selectedClinic?.clinicName ?? "Clinic Application"}
-        description={selectedClinic?.ownerName}
       >
         {selectedClinic && (
           <div className="space-y-4 text-sm">

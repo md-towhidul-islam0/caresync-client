@@ -15,7 +15,7 @@ function initialsOf(name: string) {
 
 function DoctorAvatar({ name, image }: { name: string; image: string | null }) {
   return (
-    <span className="relative block size-24 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 sm:size-[6.75rem]">
+    <span className="relative block size-24 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80 sm:size-[6.75rem] dark:bg-slate-800 dark:ring-slate-700">
       {image ? (
         <Image
           src={image}
@@ -27,7 +27,7 @@ function DoctorAvatar({ name, image }: { name: string; image: string | null }) {
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-full items-center justify-center bg-linear-to-br from-teal-50 to-blue-100 text-lg font-bold text-blue-900"
+          className="flex size-full items-center justify-center bg-linear-to-br from-teal-50 to-blue-100 text-lg font-bold text-blue-900 dark:from-teal-950 dark:to-blue-950 dark:text-teal-200"
         >
           {initialsOf(name)}
         </span>

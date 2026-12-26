@@ -190,7 +190,7 @@ export default function DoctorPatientsPage() {
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                {item.appointmentDate} · {item.appointmentTime} ·{" "}
+                {item.appointmentTime} · {item.appointmentTime} ·{" "}
                 {item.type === "online" ? "Online" : "In-Person"}
               </p>
               <p className="text-sm text-foreground/90">{item.reason}</p>
@@ -211,7 +211,7 @@ export default function DoctorPatientsPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-emerald-600"
+                  className="text-emerald-600 dark:text-emerald-400"
                   onClick={() => handleStatusChange(item.id, "completed")}
                 >
                   <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export default function DoctorPatientsPage() {
         }
         subtitle={
           selected
-            ? `${selected.appointmentDate} · ${selected.appointmentTime}`
+            ? `${selected.appointmentTime} · ${selected.appointmentTime}`
             : undefined
         }
       >

@@ -127,13 +127,21 @@ export default function AdminUsersPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as "all" | UserRole)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             aria-label="Filter by role"
           >
-            <option value="all">All Roles</option>
-            <option value="patient">Patient</option>
-            <option value="doctor">Doctor / Operator</option>
-            <option value="admin">Admin</option>
+            <option value="all" className="dark:bg-slate-900 dark:text-slate-100">
+              All Roles
+            </option>
+            <option value="patient" className="dark:bg-slate-900 dark:text-slate-100">
+              Patient
+            </option>
+            <option value="doctor" className="dark:bg-slate-900 dark:text-slate-100">
+              Doctor / Operator
+            </option>
+            <option value="admin" className="dark:bg-slate-900 dark:text-slate-100">
+              Admin
+            </option>
           </select>
 
           <select
@@ -143,12 +151,18 @@ export default function AdminUsersPage() {
                 e.target.value as "all" | "active" | "suspended"
               )
             }
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             aria-label="Filter by account status"
           >
-            <option value="all">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended</option>
+            <option value="all" className="dark:bg-slate-900 dark:text-slate-100">
+              All Statuses
+            </option>
+            <option value="active" className="dark:bg-slate-900 dark:text-slate-100">
+              Active
+            </option>
+            <option value="suspended" className="dark:bg-slate-900 dark:text-slate-100">
+              Suspended
+            </option>
           </select>
         </div>
       </div>
@@ -205,12 +219,18 @@ export default function AdminUsersPage() {
                         onChange={(e) =>
                           handleRoleChange(user.id, e.target.value as UserRole)
                         }
-                        className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium capitalize"
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium capitalize dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                         aria-label={`Change role for ${user.name}`}
                       >
-                        <option value="patient">Patient</option>
-                        <option value="doctor">Doctor / Operator</option>
-                        <option value="admin">Admin</option>
+                        <option value="patient" className="dark:bg-slate-900 dark:text-slate-100">
+                          Patient
+                        </option>
+                        <option value="doctor" className="dark:bg-slate-900 dark:text-slate-100">
+                          Doctor / Operator
+                        </option>
+                        <option value="admin" className="dark:bg-slate-900 dark:text-slate-100">
+                          Admin
+                        </option>
                       </select>
                     </td>
                     <td className="px-4 py-3.5 text-xs text-muted-foreground">
@@ -244,7 +264,7 @@ export default function AdminUsersPage() {
                           onClick={() => handleToggleStatus(user.id)}
                         >
                           {user.accountStatus === "active" ? (
-                            <Ban className="h-3.5 w-3.5 text-rose-600" />
+                            <Ban className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                           ) : (
                             <RotateCcw className="h-3.5 w-3.5" />
                           )}

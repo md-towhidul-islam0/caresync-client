@@ -9,10 +9,11 @@ import {
 } from "lucide-react";
 import {
   type AdminDashboardStats,
-  type AdminMonthlyRevenue,
-  type AdminTopSpecialty,
+  type TopSpecialty as AdminTopSpecialty,
   type AdminTransactionRecord,
 } from "@/data/admin";
+
+type AdminMonthlyRevenue = { month: string; revenue: number; appointments: number };
 import { API_BASE } from "@/lib/patient-api";
 import { fetchAdminDoctors } from "@/lib/doctors";
 import { RevenueChart } from "@/components/admin/revenue-chart";
@@ -41,7 +42,13 @@ export default async function AdminOverviewPage() {
       const json = await res.json();
       if (json.success && json.data) {
         stats = json.data.stats ?? stats;
-        monthlyRevenue = json.data.monthlyRevenue ?? [];
+        monthlyRevenue = (json.data.monthlyRevenue ?? []).map(
+          (m: { month: string; revenue: number; bookings?: number; appointments?: number }) => ({
+            month: m.month,
+            revenue: m.revenue,
+            appointments: m.appointments ?? m.bookings ?? 0,
+          })
+        );
         topSpecialties = json.data.topSpecialties ?? [];
         recentTransactions = json.data.recentTransactions ?? [];
       }

@@ -11,6 +11,17 @@
   animation: bgShift 18s ease-in-out infinite;
 }
 
+:global(.dark) .bgShift {
+  background-image: linear-gradient(
+    120deg,
+    #042f2e 0%,
+    #0f172a 24%,
+    #083344 48%,
+    #020617 72%,
+    #042f2e 100%
+  );
+}
+
 .glowPulse {
   animation: glowPulse 10s ease-in-out infinite;
 }

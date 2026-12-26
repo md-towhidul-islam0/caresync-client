@@ -34,7 +34,7 @@ const ADMIN_NAV = [
   { href: "/admin/doctors", label: "Doctors", icon: Stethoscope },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/transactions", label: "Transactions", icon: CreditCard },
-  { href: "/doctor/settings", label: "Profile Settings", icon: UserCog },
+  { href: "/admin/profile", label: "Profile Settings", icon: UserCog },
 ];
 
 const DOCTOR_NAV = [
@@ -42,7 +42,7 @@ const DOCTOR_NAV = [
   { href: "/doctor/schedule", label: "Schedule & Slots", icon: CalendarClock },
   { href: "/doctor/patients", label: "My Patients", icon: Users },
   { href: "/doctor/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/doctor/settings", label: "Profile Settings", icon: UserCog },
+  { href: "/doctor/profile", label: "Profile Settings", icon: UserCog },
 ];
 
 const PATIENT_NAV = [

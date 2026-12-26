@@ -172,12 +172,18 @@ export default function AdminDoctorsPage() {
                 e.target.value as "all" | "active" | "suspended"
               )
             }
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             aria-label="Filter by account status"
           >
-            <option value="all">All Accounts</option>
-            <option value="active">Active Only</option>
-            <option value="suspended">Suspended Only</option>
+            <option value="all" className="dark:bg-slate-900 dark:text-slate-100">
+              All Accounts
+            </option>
+            <option value="active" className="dark:bg-slate-900 dark:text-slate-100">
+              Active Only
+            </option>
+            <option value="suspended" className="dark:bg-slate-900 dark:text-slate-100">
+              Suspended Only
+            </option>
           </select>
         </div>
       </div>
@@ -222,7 +228,7 @@ export default function AdminDoctorsPage() {
                             <span>{doc.name}</span>
                             {doc.isSpecialistVerified && (
                               <Award
-                                className="h-4 w-4 text-sky-500"
+                                className="h-4 w-4 text-sky-500 dark:text-sky-400"
                                 aria-label="Specialist Verified"
                               />
                             )}
@@ -280,7 +286,7 @@ export default function AdminDoctorsPage() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-emerald-600 hover:text-emerald-700"
+                              className="text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                               onClick={() =>
                                 handleVerification(doc.id, "approved")
                               }
@@ -290,7 +296,7 @@ export default function AdminDoctorsPage() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-rose-600 hover:text-rose-700"
+                              className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
                               onClick={() =>
                                 handleVerification(doc.id, "rejected")
                               }

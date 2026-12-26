@@ -466,7 +466,7 @@ export default function DoctorSchedulePage() {
           breakStart: breakStart || undefined,
           breakEnd: breakEnd || undefined,
           notes: notes.trim() || undefined,
-          isActive: true, doctorId:session?.user.id
+          isActive: true,
         };
 
         const res = await fetch(`${apiBase}/api/v1/schedule`, {
@@ -644,7 +644,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="clinic-select"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Clinic Name <span className="text-rose-500">*</span>
+                Clinic Name <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <select
                 id="clinic-select"
@@ -667,7 +667,7 @@ export default function DoctorSchedulePage() {
                   htmlFor="custom-clinic-name"
                   className="mb-1.5 block text-xs font-medium text-foreground"
                 >
-                  Custom Clinic Name <span className="text-rose-500">*</span>
+                  Custom Clinic Name <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   id="custom-clinic-name"
@@ -683,7 +683,7 @@ export default function DoctorSchedulePage() {
                   htmlFor="clinic-address"
                   className="mb-1.5 block text-xs font-medium text-foreground"
                 >
-                  Clinic Address <span className="text-rose-500">*</span>
+                  Clinic Address <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   id="clinic-address"
@@ -703,7 +703,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="clinic-address-custom"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Clinic Address <span className="text-rose-500">*</span>
+                Clinic Address <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <Input
                 id="clinic-address-custom"
@@ -718,7 +718,7 @@ export default function DoctorSchedulePage() {
           {/* Row 2: Weekdays */}
           <div>
             <span className="mb-1.5 block text-xs font-medium text-foreground">
-              Week Days <span className="text-rose-500">*</span>
+              Week Days <span className="text-rose-500 dark:text-rose-400">*</span>
             </span>
             <div
               role="group"
@@ -754,7 +754,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="start-time"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Start Time <span className="text-rose-500">*</span>
+                Start Time <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <Input
                 id="start-time"
@@ -769,7 +769,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="end-time"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                End Time <span className="text-rose-500">*</span>
+                End Time <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <Input
                 id="end-time"
@@ -784,7 +784,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="appointment-duration"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Appointment Duration <span className="text-rose-500">*</span>
+                Appointment Duration <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <select
                 id="appointment-duration"
@@ -807,7 +807,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="max-patients"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Maximum Patients <span className="text-rose-500">*</span>
+                Maximum Patients <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <Input
                 id="max-patients"
@@ -827,7 +827,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="consultation-fee"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Consultation Fee (BDT) <span className="text-rose-500">*</span>
+                Consultation Fee (BDT) <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <Input
                 id="consultation-fee"
@@ -845,7 +845,7 @@ export default function DoctorSchedulePage() {
                 htmlFor="consultation-type"
                 className="mb-1.5 block text-xs font-medium text-foreground"
               >
-                Consultation Type <span className="text-rose-500">*</span>
+                Consultation Type <span className="text-rose-500 dark:text-rose-400">*</span>
               </label>
               <select
                 id="consultation-type"

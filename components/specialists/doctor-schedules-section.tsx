@@ -261,7 +261,7 @@ export function DoctorSchedulesSection({
       toast({
         title: "Invalid schedule",
         description: "Schedule identifier is missing.",
-        variant: "error",
+        variant: "info",
       });
       return;
     }
@@ -292,7 +292,7 @@ export function DoctorSchedulesSection({
         toast({
           title: "Booking failed",
           description: json?.message || "Could not create booking.",
-          variant: "error",
+          variant: "info",
         });
         return;
       }
@@ -303,7 +303,7 @@ export function DoctorSchedulesSection({
       toast({
         title: "Network error",
         description: "Failed to connect to the booking service.",
-        variant: "error",
+        variant: "info",
       });
     } finally {
       setIsSubmitting(false);
@@ -313,35 +313,35 @@ export function DoctorSchedulesSection({
   return (
     <>
       <section aria-labelledby="doctor-schedules-heading" className="mt-6">
-        <div className="rounded-2xl bg-white p-6 shadow-[2px_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] sm:p-8">
-          <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl bg-white p-6 shadow-[2px_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] sm:p-8 dark:bg-slate-900 dark:shadow-[2px_8px_30px_rgba(0,0,0,0.35)] dark:ring-slate-800">
+          <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
             <div>
               <h2
                 id="doctor-schedules-heading"
-                className="flex items-center gap-2 text-lg font-bold text-blue-900"
+                className="flex items-center gap-2 text-lg font-bold text-blue-900 dark:text-sky-100"
               >
-                <Calendar className="size-5 text-teal-600" aria-hidden="true" />
+                <Calendar className="size-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                 Available Schedules &amp; Chambers
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
                 Click any chamber session below to view details and book an appointment with{" "}
                 {doctorName}.
               </p>
             </div>
             {schedules.length > 0 && (
-              <span className="inline-flex w-fit items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 ring-1 ring-teal-600/15">
+              <span className="inline-flex w-fit items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 ring-1 ring-teal-600/15 dark:bg-teal-950/40 dark:text-teal-300 dark:ring-teal-400/20">
                 {schedules.length} {schedules.length === 1 ? "Session" : "Sessions"} Available
               </span>
             )}
           </div>
 
           {schedules.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-center">
-              <Calendar className="mx-auto size-9 text-slate-400" aria-hidden="true" />
-              <p className="mt-2.5 text-sm font-semibold text-slate-700">
+            <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-800/50">
+              <Calendar className="mx-auto size-9 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+              <p className="mt-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 No schedules published yet
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Check back soon for updated consultation hours.
               </p>
             </div>
@@ -369,32 +369,32 @@ export function DoctorSchedulesSection({
                         openScheduleModal(schedule);
                       }
                     }}
-                    className="group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                    className="group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-teal-700 dark:hover:bg-slate-800"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           {schedule.title && (
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                               {schedule.title}
                             </p>
                           )}
-                          <h3 className="mt-0.5 flex items-center gap-1.5 text-base font-bold text-slate-900 group-hover:text-teal-700">
+                          <h3 className="mt-0.5 flex items-center gap-1.5 text-base font-bold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
                             <Building2
-                              className="size-4 shrink-0 text-teal-600"
+                              className="size-4 shrink-0 text-teal-600 dark:text-teal-400"
                               aria-hidden="true"
                             />
                             <span className="truncate">{schedule.clinicName}</span>
                           </h3>
-                          <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-500">
+                          <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <MapPin
-                              className="mt-0.5 size-3.5 shrink-0 text-slate-400"
+                              className="mt-0.5 size-3.5 shrink-0 text-slate-400 dark:text-slate-500"
                               aria-hidden="true"
                             />
                             <span>{schedule.clinicAddress}</span>
                           </p>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/20">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/20 dark:bg-slate-900 dark:text-teal-300 dark:ring-teal-400/20">
                           {schedule.consultationType === "online" ? (
                             <Video className="size-3" aria-hidden="true" />
                           ) : (
@@ -409,7 +409,7 @@ export function DoctorSchedulesSection({
                           {schedule.weekdays.map((day) => (
                             <span
                               key={day}
-                              className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/80"
+                              className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                             >
                               {day}
                             </span>
@@ -417,29 +417,29 @@ export function DoctorSchedulesSection({
                         </div>
                       )}
 
-                      <div className="grid grid-cols-2 gap-2.5 border-t border-slate-200/70 pt-3 text-xs text-slate-600">
+                      <div className="grid grid-cols-2 gap-2.5 border-t border-slate-200/70 pt-3 text-xs text-slate-600 dark:border-slate-700/70 dark:text-slate-400">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" />
-                          <span className="font-semibold text-slate-800">
+                          <Clock className="size-3.5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
                             {formatTime12h(schedule.startTime)} – {formatTime12h(schedule.endTime)}
                           </span>
                         </div>
                         {schedule.duration && (
                           <div className="flex items-center gap-1.5">
-                            <Timer className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" />
+                            <Timer className="size-3.5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                             <span>{schedule.duration} min / visit</span>
                           </div>
                         )}
                         {typeof schedule.maxPatients === "number" && (
                           <div className="flex items-center gap-1.5">
-                            <Users className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" />
+                            <Users className="size-3.5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                             <span>Max {schedule.maxPatients} patients</span>
                           </div>
                         )}
                         {typeof schedule.fee === "number" && (
                           <div className="flex items-center gap-1.5">
-                            <Wallet className="size-3.5 shrink-0 text-teal-600" aria-hidden="true" />
-                            <span className="font-semibold text-slate-900">
+                            <Wallet className="size-3.5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                            <span className="font-semibold text-slate-900 dark:text-slate-100">
                               ৳{schedule.fee}
                             </span>
                           </div>
@@ -447,12 +447,12 @@ export function DoctorSchedulesSection({
                       </div>
 
                       {typeof schedule.availableSlots === "number" && (
-                        <div className="flex items-center justify-between rounded-lg bg-white px-3 py-1.5 text-xs ring-1 ring-slate-200/70">
-                          <span className="text-slate-500">Available Slots</span>
+                        <div className="flex items-center justify-between rounded-lg bg-white px-3 py-1.5 text-xs ring-1 ring-slate-200/70 dark:bg-slate-900 dark:ring-slate-700">
+                          <span className="text-slate-500 dark:text-slate-400">Available Slots</span>
                           <span
                             className={cn(
                               "font-semibold",
-                              slotsOk ? "text-teal-700" : "text-rose-600"
+                              slotsOk ? "text-teal-700 dark:text-teal-300" : "text-rose-600 dark:text-rose-400"
                             )}
                           >
                             {slotsOk ? `${schedule.availableSlots} left` : "No Slots Available"}
@@ -461,22 +461,22 @@ export function DoctorSchedulesSection({
                       )}
 
                       {(schedule.breakStart && schedule.breakEnd) || schedule.notes ? (
-                        <div className="space-y-1 border-t border-slate-200/70 pt-2.5 text-xs text-slate-500">
+                        <div className="space-y-1 border-t border-slate-200/70 pt-2.5 text-xs text-slate-500 dark:border-slate-700/70 dark:text-slate-400">
                           {schedule.breakStart && schedule.breakEnd && (
                             <p className="flex items-center gap-1.5">
-                              <Coffee className="size-3.5 text-slate-400" aria-hidden="true" />
+                              <Coffee className="size-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                               Break: {formatTime12h(schedule.breakStart)} –{" "}
                               {formatTime12h(schedule.breakEnd)}
                             </p>
                           )}
                           {schedule.notes && (
-                            <p className="line-clamp-2 text-slate-600">{schedule.notes}</p>
+                            <p className="line-clamp-2 text-slate-600 dark:text-slate-400">{schedule.notes}</p>
                           )}
                         </div>
                       ) : null}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs font-semibold text-teal-700">
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs font-semibold text-teal-700 dark:border-slate-700/70 dark:text-teal-300">
                       <span>{slotsOk ? "View Details & Book" : "View Details"}</span>
                       <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                     </div>
@@ -498,32 +498,32 @@ export function DoctorSchedulesSection({
           aria-labelledby="schedule-modal-title"
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-900/10 animate-in zoom-in-95 duration-150"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-900/10 animate-in zoom-in-95 duration-150 dark:bg-slate-900 dark:ring-slate-700"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
               <div>
                 {selectedSchedule.title && (
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
                     {selectedSchedule.title}
                   </p>
                 )}
                 <h3
                   id="schedule-modal-title"
-                  className="mt-0.5 flex items-center gap-2 text-lg font-bold text-slate-900"
+                  className="mt-0.5 flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-slate-100"
                 >
-                  <Building2 className="size-5 text-teal-600" />
+                  <Building2 className="size-5 text-teal-600 dark:text-teal-400" />
                   {selectedSchedule.clinicName}
                 </h3>
-                <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-500">
-                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+                <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                   <span>{selectedSchedule.clinicAddress}</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={closeScheduleModal}
-                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 aria-label="Close schedule details"
               >
                 <X className="size-5" />
@@ -531,17 +531,17 @@ export function DoctorSchedulesSection({
             </div>
 
             <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3.5 text-xs dark:bg-slate-800/60">
                 <div>
-                  <p className="text-slate-500">Consultation Hours</p>
-                  <p className="mt-0.5 font-semibold text-slate-900">
+                  <p className="text-slate-500 dark:text-slate-400">Consultation Hours</p>
+                  <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
                     {formatTime12h(selectedSchedule.startTime)} –{" "}
                     {formatTime12h(selectedSchedule.endTime)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-500">Consultation Fee</p>
-                  <p className="mt-0.5 font-bold text-teal-700">
+                  <p className="text-slate-500 dark:text-slate-400">Consultation Fee</p>
+                  <p className="mt-0.5 font-bold text-teal-700 dark:text-teal-300">
                     {typeof selectedSchedule.fee === "number"
                       ? `৳${selectedSchedule.fee}`
                       : "Contact clinic"}
@@ -549,16 +549,16 @@ export function DoctorSchedulesSection({
                 </div>
                 {selectedSchedule.duration && (
                   <div>
-                    <p className="text-slate-500">Visit Duration</p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
+                    <p className="text-slate-500 dark:text-slate-400">Visit Duration</p>
+                    <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
                       {selectedSchedule.duration} mins
                     </p>
                   </div>
                 )}
                 {typeof selectedSchedule.maxPatients === "number" && (
                   <div>
-                    <p className="text-slate-500">Max Patients</p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
+                    <p className="text-slate-500 dark:text-slate-400">Max Patients</p>
+                    <p className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
                       {selectedSchedule.maxPatients} per session
                     </p>
                   </div>
@@ -566,18 +566,18 @@ export function DoctorSchedulesSection({
               </div>
 
               {selectedSchedule.notes && (
-                <p className="rounded-lg border border-slate-200/80 bg-slate-50/50 px-3 py-2 text-xs text-slate-600">
+                <p className="rounded-lg border border-slate-200/80 bg-slate-50/50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
                   {selectedSchedule.notes}
                 </p>
               )}
 
               {bookingConfirmed ? (
-                <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-center">
-                  <CheckCircle2 className="mx-auto size-8 text-teal-600" />
-                  <p className="mt-2 text-sm font-bold text-teal-900">
+                <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-center dark:border-teal-800 dark:bg-teal-950/40">
+                  <CheckCircle2 className="mx-auto size-8 text-teal-600 dark:text-teal-400" />
+                  <p className="mt-2 text-sm font-bold text-teal-900 dark:text-teal-100">
                     Appointment Slot Selected
                   </p>
-                  <p className="mt-1 text-xs text-teal-800">
+                  <p className="mt-1 text-xs text-teal-800 dark:text-teal-200">
                     {selectedSchedule.clinicName} • {selectedDate} at{" "}
                     {formatTime12h(selectedTime)}
                   </p>
@@ -586,7 +586,7 @@ export function DoctorSchedulesSection({
                 <>
                   {/* Date Picker */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Select Appointment Date
                     </label>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -599,7 +599,7 @@ export function DoctorSchedulesSection({
                             "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                             selectedDate === d.value
                               ? "border-teal-600 bg-teal-600 text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-600"
                           )}
                         >
                           {d.dayName}, {d.label}
@@ -610,7 +610,7 @@ export function DoctorSchedulesSection({
 
                   {/* Time Picker */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-700">
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Select Time Slot
                     </label>
                     <div className="mt-2 flex max-h-36 flex-wrap gap-2 overflow-y-auto">
@@ -626,10 +626,10 @@ export function DoctorSchedulesSection({
                             className={cn(
                               "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
                               isPaid
-                                ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through opacity-60"
+                                ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
                                 : selectedTime === slot
                                   ? "border-teal-600 bg-teal-600 text-white"
-                                  : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                  : "border-slate-200 bg-white text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-600"
                             )}
                           >
                             {formatTime12h(slot)}
@@ -642,7 +642,7 @@ export function DoctorSchedulesSection({
                   {/* Consultation Type (when schedule supports both) */}
                   {selectedSchedule.consultationType === "both" && (
                     <div>
-                      <label className="text-xs font-semibold text-slate-700">
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Consultation Type
                       </label>
                       <div className="mt-2 flex gap-2">
@@ -655,7 +655,7 @@ export function DoctorSchedulesSection({
                               "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                               consultationType === type
                                 ? "border-teal-600 bg-teal-600 text-white"
-                                : "border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                : "border-slate-200 bg-white text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-600"
                             )}
                           >
                             {type === "in_person" ? "In-person" : "Online"}
@@ -669,9 +669,9 @@ export function DoctorSchedulesSection({
                   <div>
                     <label
                       htmlFor="booking-patient-phone"
-                      className="text-xs font-semibold text-slate-700"
+                      className="text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                      Contact Phone Number <span className="text-rose-500">*</span>
+                      Contact Phone Number <span className="text-rose-500 dark:text-rose-400">*</span>
                     </label>
                     <input
                       id="booking-patient-phone"
@@ -679,13 +679,13 @@ export function DoctorSchedulesSection({
                       value={patientPhone}
                       onChange={(e) => setPatientPhone(e.target.value)}
                       placeholder="e.g. +880 1712-345678"
-                      className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                     />
                   </div>
                 </>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                 <Button type="button" variant="outline" onClick={closeScheduleModal}>
                   Close
                 </Button>

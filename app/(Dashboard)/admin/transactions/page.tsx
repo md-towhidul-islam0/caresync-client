@@ -118,12 +118,18 @@ export default function AdminTransactionsPage() {
               setMethodFilter(e.target.value as "all" | PaymentMethod);
               setPage(1);
             }}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             aria-label="Filter by payment method"
           >
-            <option value="all">All Gateways</option>
-            <option value="SSLCommerz">SSLCommerz</option>
-            <option value="Stripe">Stripe</option>
+            <option value="all" className="dark:bg-slate-900 dark:text-slate-100">
+              All Gateways
+            </option>
+            <option value="SSLCommerz" className="dark:bg-slate-900 dark:text-slate-100">
+              SSLCommerz
+            </option>
+            <option value="Stripe" className="dark:bg-slate-900 dark:text-slate-100">
+              Stripe
+            </option>
           </select>
 
           <select
@@ -132,14 +138,24 @@ export default function AdminTransactionsPage() {
               setStatusFilter(e.target.value as "all" | PaymentStatus);
               setPage(1);
             }}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             aria-label="Filter by payment status"
           >
-            <option value="all">All Statuses</option>
-            <option value="Successful">Successful</option>
-            <option value="Pending">Pending</option>
-            <option value="Failed">Failed</option>
-            <option value="Refunded">Refunded</option>
+            <option value="all" className="dark:bg-slate-900 dark:text-slate-100">
+              All Statuses
+            </option>
+            <option value="Successful" className="dark:bg-slate-900 dark:text-slate-100">
+              Successful
+            </option>
+            <option value="Pending" className="dark:bg-slate-900 dark:text-slate-100">
+              Pending
+            </option>
+            <option value="Failed" className="dark:bg-slate-900 dark:text-slate-100">
+              Failed
+            </option>
+            <option value="Refunded" className="dark:bg-slate-900 dark:text-slate-100">
+              Refunded
+            </option>
           </select>
 
           <Input

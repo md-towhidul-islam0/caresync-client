@@ -178,17 +178,17 @@ export function ContactClient() {
 
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         {/* Emergency Helpline Banner */}
-        <div className="mb-10 rounded-md border border-rose-200 bg-rose-50 p-5 shadow-xs sm:p-6">
+        <div className="mb-10 rounded-md border border-rose-200 bg-rose-50 p-5 shadow-xs sm:p-6 dark:border-rose-900/60 dark:bg-rose-950/40">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3.5">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
                 <AlertTriangle className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-rose-950 sm:text-lg">
+                <h2 className="text-base font-extrabold text-rose-950 sm:text-lg dark:text-rose-100">
                   Medical Emergency Helpline
                 </h2>
-                <p className="mt-1 text-sm text-rose-900/90">
+                <p className="mt-1 text-sm text-rose-900/90 dark:text-rose-200/90">
                   For life-threatening emergencies in Bangladesh, call{" "}
                   <strong className="font-bold">999</strong> (National Emergency Service)
                   immediately or visit the nearest hospital emergency department.
@@ -210,15 +210,15 @@ export function ContactClient() {
           {/* Contact Form */}
           <section
             aria-labelledby="contact-form-heading"
-            className="rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] sm:p-8 lg:col-span-7"
+            className="rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] sm:p-8 lg:col-span-7 dark:bg-slate-900 dark:ring-slate-800"
           >
             <h2
               id="contact-form-heading"
-              className="text-2xl font-extrabold tracking-tight text-blue-900"
+              className="text-2xl font-extrabold tracking-tight text-blue-900 dark:text-sky-100"
             >
               Send Us a Message
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
               Have a question about appointments, payments, or specialist verification? Fill out the
               form below.
             </p>
@@ -227,7 +227,7 @@ export function ContactClient() {
               {formError && (
                 <div
                   role="alert"
-                  className="rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+                  className="rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
                 >
                   {formError}
                 </div>
@@ -235,7 +235,7 @@ export function ContactClient() {
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 uppercase">
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 uppercase dark:text-slate-200">
                     Full Name
                   </label>
                   <input
@@ -245,12 +245,12 @@ export function ContactClient() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
-                    className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                    className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 uppercase">
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 uppercase dark:text-slate-200">
                     Email Address
                   </label>
                   <input
@@ -260,13 +260,13 @@ export function ContactClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                    className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contact-subject" className="block text-xs font-semibold text-slate-700 uppercase">
+                <label htmlFor="contact-subject" className="block text-xs font-semibold text-slate-700 uppercase dark:text-slate-200">
                   Subject
                 </label>
                 <input
@@ -276,12 +276,12 @@ export function ContactClient() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="How can we help?"
-                  className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                  className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 uppercase">
+                <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 uppercase dark:text-slate-200">
                   Message
                 </label>
                 <textarea
@@ -291,17 +291,17 @@ export function ContactClient() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your inquiry or issue..."
-                  className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                  className="mt-1.5 w-full rounded-sm border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
 
               {session?.user && (
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={isTicket}
                     onChange={(e) => setIsTicket(e.target.checked)}
-                    className="size-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
+                    className="size-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 dark:border-slate-600 dark:bg-slate-900"
                   />
                   <span>Track this request in my Support Ticket dashboard</span>
                 </label>
@@ -373,18 +373,18 @@ export function ContactClient() {
             </div>
 
             {/* Support Ticket System */}
-            <div className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] sm:p-7">
+            <div className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] sm:p-7 dark:bg-slate-900 dark:ring-slate-800">
               <div className="flex items-center gap-2.5">
-                <TicketCheck className="size-5 text-teal-600" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-blue-900">Support Ticket Tracker</h2>
+                <TicketCheck className="size-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <h2 className="text-lg font-bold text-blue-900 dark:text-sky-100">Support Ticket Tracker</h2>
               </div>
 
               {sessionLoading ? (
-                <p className="mt-3 text-sm text-slate-500">Checking your session...</p>
+                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Checking your session...</p>
               ) : !session?.user ? (
                 <div className="mt-3 space-y-3">
-                  <p className="flex items-start gap-2 text-sm text-slate-600">
-                    <Lock className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden="true" />
+                  <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <Lock className="mt-0.5 size-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                     Sign in to submit tracked support tickets and view their status.
                   </p>
                   <Link
@@ -395,9 +395,9 @@ export function ContactClient() {
                   </Link>
                 </div>
               ) : ticketsLoading ? (
-                <p className="mt-3 text-sm text-slate-500">Loading your tickets...</p>
+                <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Loading your tickets...</p>
               ) : tickets.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-600">
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
                   You have no support tickets yet. Check &ldquo;Track this request&rdquo; in the
                   form to create one.
                 </p>
@@ -406,17 +406,17 @@ export function ContactClient() {
                   {tickets.slice(0, 4).map((ticket) => (
                     <li
                       key={ticket.id}
-                      className="rounded-sm bg-white p-3.5 shadow-xs ring-1 ring-slate-900/[0.04]"
+                      className="rounded-sm bg-white p-3.5 shadow-xs ring-1 ring-slate-900/[0.04] dark:bg-slate-800 dark:ring-slate-700"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-bold text-blue-900">
+                        <p className="truncate text-sm font-bold text-blue-900 dark:text-sky-100">
                           {ticket.subject}
                         </p>
-                        <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 capitalize">
+                        <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 capitalize dark:bg-teal-950/50 dark:text-teal-300">
                           {ticket.status}
                         </span>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">{ticket.message}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{ticket.message}</p>
                     </li>
                   ))}
                 </ul>
@@ -429,12 +429,12 @@ export function ContactClient() {
         <section aria-labelledby="map-heading" className="mt-14 lg:mt-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+              <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
                 Visit Us
               </p>
               <h2
                 id="map-heading"
-                className="mt-2 text-2xl font-extrabold tracking-tight text-blue-900 sm:text-3xl"
+                className="mt-2 text-2xl font-extrabold tracking-tight text-blue-900 sm:text-3xl dark:text-sky-100"
               >
                 Healthcare Support Locations
               </h2>
@@ -453,7 +453,7 @@ export function ContactClient() {
                     className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                       active
                         ? "bg-teal-600 text-white"
-                        : "bg-[#edf8fa] text-blue-900 hover:bg-teal-100"
+                        : "bg-[#edf8fa] text-blue-900 hover:bg-teal-100 dark:bg-slate-800 dark:text-sky-100 dark:hover:bg-slate-700"
                     }`}
                   >
                     <MapPin className="size-3.5" aria-hidden="true" />
@@ -464,9 +464,9 @@ export function ContactClient() {
             </div>
           </div>
 
-          <div className="mt-5 overflow-hidden rounded-md bg-white shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05]">
-            <div className="border-b border-slate-100 px-5 py-3 text-xs font-medium text-slate-600">
-              Showing: <strong className="text-blue-900">{selectedHub.name}</strong> —{" "}
+          <div className="mt-5 overflow-hidden rounded-md bg-white shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] dark:bg-slate-900 dark:ring-slate-800">
+            <div className="border-b border-slate-100 px-5 py-3 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300">
+              Showing: <strong className="text-blue-900 dark:text-sky-100">{selectedHub.name}</strong> —{" "}
               {selectedHub.address}
             </div>
             <iframe

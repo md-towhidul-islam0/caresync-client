@@ -118,16 +118,16 @@ function Field({
 }) {
   return (
     <div
-      className={`group min-w-0 border-b border-slate-200 pb-2.5 transition-colors focus-within:border-teal-500 ${className}`}
+      className={`group min-w-0 border-b border-slate-200 pb-2.5 transition-colors focus-within:border-teal-500 dark:border-slate-700 dark:focus-within:border-teal-400 ${className}`}
     >
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-600/25 transition-shadow group-focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.15)]">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-600/25 transition-shadow group-focus-within:shadow-[0_0_0_4px_rgba(59,130,246,0.15)] dark:bg-blue-500 dark:shadow-blue-500/20">
           <Icon className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
           <label
             htmlFor={id}
-            className="block text-[13px] leading-5 font-semibold text-slate-900 sm:text-sm"
+            className="block text-[13px] leading-5 font-semibold text-slate-900 sm:text-sm dark:text-slate-100"
           >
             {label}
           </label>
@@ -163,21 +163,25 @@ function SelectControl({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className={`${controlClass} cursor-pointer appearance-none truncate ${
-          value ? "text-slate-700" : "text-slate-500"
+        className={`${controlClass} cursor-pointer appearance-none truncate dark:bg-slate-900 ${
+          value ? "text-slate-700 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"
         }`}
       >
-        <option value="" disabled>
+        <option value="" disabled className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
           {placeholder}
         </option>
         {options.map((option) => (
-          <option key={option} value={option}>
+          <option
+            key={option}
+            value={option}
+            className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+          >
             {option}
           </option>
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-slate-500"
+        className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
         aria-hidden="true"
       />
     </div>
@@ -212,8 +216,8 @@ export function HeroSearch() {
           onClick={() => setMode("doctor")}
           className={`${tabClass} ${
             mode === "doctor"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-              : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:text-blue-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-600/25 dark:bg-blue-500 dark:shadow-blue-500/20"
+              : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:text-blue-700 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-teal-300"
           }`}
         >
           <UserRoundSearch className="size-3.5 sm:size-4" aria-hidden="true" />
@@ -225,8 +229,8 @@ export function HeroSearch() {
           onClick={() => setMode("hospital")}
           className={`${tabClass} ${
             mode === "hospital"
-              ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-              : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:text-blue-700"
+              ? "bg-blue-600 text-white shadow-md shadow-blue-600/25 dark:bg-blue-500 dark:shadow-blue-500/20"
+              : "bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 hover:text-blue-700 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-teal-300"
           }`}
         >
           <Hospital className="size-3.5 sm:size-4" aria-hidden="true" />
@@ -235,7 +239,7 @@ export function HeroSearch() {
       </div>
 
       {/* Floating white panel */}
-      <div className="-mt-5 rounded-[1.75rem] bg-white px-4 pt-10 pb-5 shadow-[0_28px_80px_-36px_rgba(13,148,136,0.55)] ring-1 ring-slate-900/5 sm:px-7 sm:pb-7 lg:px-9 lg:pb-8">
+      <div className="-mt-5 rounded-[1.75rem] bg-white px-4 pt-10 pb-5 shadow-[0_28px_80px_-36px_rgba(13,148,136,0.55)] ring-1 ring-slate-900/5 sm:px-7 sm:pb-7 lg:px-9 lg:pb-8 dark:bg-slate-900 dark:shadow-[0_28px_80px_-36px_rgba(45,212,191,0.25)] dark:ring-slate-700/60">
         <Form
           key={mode}
           action="/specialists"
@@ -275,7 +279,7 @@ export function HeroSearch() {
               type="text"
               placeholder="Select Area"
               autoComplete="off"
-              className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500`}
+              className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500`}
             />
           </Field>
 
@@ -299,7 +303,7 @@ export function HeroSearch() {
                   type="text"
                   placeholder="Doctor Name"
                   autoComplete="off"
-                  className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500`}
+                  className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500`}
                 />
               </Field>
             </>
@@ -316,14 +320,14 @@ export function HeroSearch() {
                 type="text"
                 placeholder="Hospital Name"
                 autoComplete="off"
-                className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500`}
+                className={`${controlClass} mt-0.5 pr-2 text-slate-700 placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500`}
               />
             </Field>
           )}
 
           <button
             type="submit"
-            className="group/btn mb-2.5 inline-flex h-12 w-full items-center justify-center gap-2.5 self-end rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white shadow-lg shadow-teal-600/25 transition-all hover:bg-teal-700 hover:shadow-xl hover:shadow-teal-600/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 active:translate-y-px sm:text-[15px] lg:col-start-3 lg:row-start-2"
+            className="group/btn mb-2.5 inline-flex h-12 w-full items-center justify-center gap-2.5 self-end rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white shadow-lg shadow-teal-600/25 transition-all hover:bg-teal-700 hover:shadow-xl hover:shadow-teal-600/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 active:translate-y-px sm:text-[15px] lg:col-start-3 lg:row-start-2 dark:bg-teal-500 dark:shadow-teal-500/20 dark:hover:bg-teal-400"
           >
             <Search
               className="size-[18px] transition-transform group-hover/btn:scale-110"

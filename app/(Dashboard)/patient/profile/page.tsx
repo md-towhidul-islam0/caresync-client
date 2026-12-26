@@ -47,7 +47,7 @@ export default function PatientProfileSettingsPage() {
         toast({
           title: "Update failed",
           description: error.message || "Could not update profile.",
-          variant: "error",
+          variant: "info",
         });
         return;
       }
@@ -61,7 +61,7 @@ export default function PatientProfileSettingsPage() {
       toast({
         title: "Error",
         description: "Failed to save profile settings.",
-        variant: "error",
+        variant: "info",
       });
     } finally {
       setIsSaving(false);
@@ -71,7 +71,7 @@ export default function PatientProfileSettingsPage() {
   if (isPending) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="size-7 animate-spin text-teal-600" />
+        <Loader2 className="size-7 animate-spin text-teal-600 dark:text-teal-400" />
       </div>
     );
   }
@@ -94,7 +94,7 @@ export default function PatientProfileSettingsPage() {
             htmlFor="profile-name"
             className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
           >
-            <User className="size-3.5 text-teal-600" />
+            <User className="size-3.5 text-teal-600 dark:text-teal-400" />
             Full Name
           </label>
           <Input
@@ -110,7 +110,7 @@ export default function PatientProfileSettingsPage() {
             htmlFor="profile-email"
             className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
           >
-            <Mail className="size-3.5 text-teal-600" />
+            <Mail className="size-3.5 text-teal-600 dark:text-teal-400" />
             Email Address
           </label>
           <Input
@@ -126,7 +126,7 @@ export default function PatientProfileSettingsPage() {
             htmlFor="profile-phone"
             className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
           >
-            <Phone className="size-3.5 text-teal-600" />
+            <Phone className="size-3.5 text-teal-600 dark:text-teal-400" />
             Phone Number
           </label>
           <Input

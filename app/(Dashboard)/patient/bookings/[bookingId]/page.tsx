@@ -192,7 +192,7 @@ export default function BookingDetailsPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-teal-600" />
+        <Loader2 className="size-8 animate-spin text-teal-600 dark:text-teal-400" />
       </div>
     );
   }
@@ -200,12 +200,12 @@ export default function BookingDetailsPage() {
   if (error || !booking) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-          <AlertCircle className="mx-auto size-10 text-rose-500" />
-          <h1 className="mt-3 text-lg font-semibold text-slate-900">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900/60 dark:bg-rose-950/40">
+          <AlertCircle className="mx-auto size-10 text-rose-500 dark:text-rose-400" />
+          <h1 className="mt-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
             Booking Unavailable
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {error || "We could not find this booking."}
           </p>
           <Button
@@ -226,24 +226,24 @@ export default function BookingDetailsPage() {
         <button
           type="button"
           onClick={() => router.push("/patient/appointments")}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
         >
           <ArrowLeft className="size-4" />
           Back to Appointments
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             Ref: {booking.bookingReference}
           </span>
           <span
             className={cn(
               "rounded-full px-3 py-1 text-xs font-semibold capitalize",
               booking.paymentStatus === "paid"
-                ? "bg-emerald-100 text-emerald-700"
+                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
                 : isExpired
-                  ? "bg-rose-100 text-rose-700"
-                  : "bg-amber-100 text-amber-700"
+                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                  : "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
             )}
           >
             {booking.paymentStatus === "paid"
@@ -260,8 +260,8 @@ export default function BookingDetailsPage() {
           className={cn(
             "flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm",
             booking.paymentStatus === "paid"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-amber-200 bg-amber-50 text-amber-800"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+              : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
           )}
         >
           {booking.paymentStatus === "paid" ? (
@@ -274,7 +274,7 @@ export default function BookingDetailsPage() {
       )}
 
       {isVerifying && (
-        <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+        <div className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-300">
           <Loader2 className="size-4 animate-spin" />
           <span>Verifying your payment with Stripe...</span>
         </div>
@@ -283,37 +283,37 @@ export default function BookingDetailsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: Booking Details */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <h1 className="text-xl font-bold text-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               Appointment Details
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Created on {new Date(booking.createdAt).toLocaleString()}
             </p>
 
             {/* Doctor & Schedule */}
-            <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 dark:border-slate-800">
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                   Doctor
                 </p>
-                <p className="flex items-center gap-2 font-semibold text-slate-900">
-                  <Stethoscope className="size-4 text-teal-600" />
+                <p className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                  <Stethoscope className="size-4 text-teal-600 dark:text-teal-400" />
                   {booking.doctorName}
                 </p>
-                <p className="text-sm text-slate-600">{booking.specialty}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">{booking.specialty}</p>
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                   Schedule
                 </p>
-                <p className="flex items-center gap-2 font-semibold text-slate-900">
-                  <Calendar className="size-4 text-teal-600" />
+                <p className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
+                  <Calendar className="size-4 text-teal-600 dark:text-teal-400" />
                   {booking.appointmentDate} ({booking.weekday})
                 </p>
-                <p className="flex items-center gap-2 text-sm text-slate-600">
-                  <Clock className="size-4 text-slate-400" />
+                <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                  <Clock className="size-4 text-slate-400 dark:text-slate-500" />
                   {formatTime12h(booking.startTime)} -{" "}
                   {formatTime12h(booking.endTime)} ({booking.visitDuration} min)
                 </p>
@@ -321,21 +321,21 @@ export default function BookingDetailsPage() {
             </div>
 
             {/* Clinic / Chamber */}
-            <div className="mt-5 border-t border-slate-100 pt-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Clinic &amp; Consultation
               </p>
-              <div className="mt-2 space-y-1.5 text-sm text-slate-700">
-                <p className="flex items-center gap-2 font-medium text-slate-900">
-                  <Building2 className="size-4 text-teal-600" />
+              <div className="mt-2 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+                <p className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
+                  <Building2 className="size-4 text-teal-600 dark:text-teal-400" />
                   {booking.clinicName}
                 </p>
-                <p className="flex items-center gap-2 text-slate-600">
-                  <MapPin className="size-4 text-slate-400" />
+                <p className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                  <MapPin className="size-4 text-slate-400 dark:text-slate-500" />
                   {booking.chamberAddress}
                 </p>
-                <p className="flex items-center gap-2 text-slate-600">
-                  <Video className="size-4 text-slate-400" />
+                <p className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                  <Video className="size-4 text-slate-400 dark:text-slate-500" />
                   {booking.consultationType === "online"
                     ? "Online Consultation"
                     : "In-person Consultation"}
@@ -344,21 +344,21 @@ export default function BookingDetailsPage() {
             </div>
 
             {/* Patient Details */}
-            <div className="mt-5 border-t border-slate-100 pt-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Patient Information
               </p>
-              <div className="mt-2 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
+              <div className="mt-2 grid gap-2 text-sm text-slate-700 sm:grid-cols-2 dark:text-slate-300">
                 <p className="flex items-center gap-2">
-                  <User className="size-4 text-slate-400" />
+                  <User className="size-4 text-slate-400 dark:text-slate-500" />
                   {booking.patientName}
                 </p>
                 <p className="flex items-center gap-2">
-                  <Phone className="size-4 text-slate-400" />
+                  <Phone className="size-4 text-slate-400 dark:text-slate-500" />
                   {booking.patientPhone}
                 </p>
                 {booking.patientEmail && (
-                  <p className="text-slate-600 sm:col-span-2">
+                  <p className="text-slate-600 sm:col-span-2 dark:text-slate-400">
                     {booking.patientEmail}
                   </p>
                 )}
@@ -369,31 +369,31 @@ export default function BookingDetailsPage() {
 
         {/* Right: Payment Summary & Action */}
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Payment Summary
             </h2>
 
-            <div className="mt-4 flex items-baseline justify-between border-b border-slate-100 pb-4">
-              <span className="text-sm text-slate-600">Consultation Fee</span>
-              <span className="text-2xl font-bold text-slate-900">
+            <div className="mt-4 flex items-baseline justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+              <span className="text-sm text-slate-600 dark:text-slate-400">Consultation Fee</span>
+              <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
                 {booking.consultationFee} {booking.currency}
               </span>
             </div>
 
             {booking.paymentStatus === "paid" ? (
-              <div className="mt-4 space-y-2 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+              <div className="mt-4 space-y-2 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
                 <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="size-4" />
                   Payment Completed
                 </div>
                 {booking.paidAt && (
-                  <p className="text-xs text-emerald-700">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400">
                     Paid on {new Date(booking.paidAt).toLocaleString()}
                   </p>
                 )}
                 {booking.stripeSessionId && (
-                  <p className="truncate text-xs text-emerald-700">
+                  <p className="truncate text-xs text-emerald-700 dark:text-emerald-400">
                     Session: {booking.stripeSessionId}
                   </p>
                 )}
@@ -405,8 +405,8 @@ export default function BookingDetailsPage() {
                   className={cn(
                     "mt-4 rounded-xl border p-3.5",
                     isExpired
-                      ? "border-rose-200 bg-rose-50 text-rose-800"
-                      : "border-amber-200 bg-amber-50 text-amber-900"
+                      ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                      : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
                   )}
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide">
@@ -429,7 +429,7 @@ export default function BookingDetailsPage() {
 
                 {/* Payment Providers */}
                 <div className="mt-4 space-y-2">
-                  <p className="text-xs font-semibold text-slate-700">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Select Payment Method
                   </p>
                   {PAYMENT_PROVIDERS.map((provider) => (
@@ -443,23 +443,23 @@ export default function BookingDetailsPage() {
                       className={cn(
                         "flex w-full items-start justify-between rounded-xl border p-3 text-left transition-colors",
                         !provider.available
-                          ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-60"
+                          ? "cursor-not-allowed border-slate-200 bg-slate-50 opacity-60 dark:border-slate-700 dark:bg-slate-800/60"
                           : paymentMethod === provider.id
-                            ? "border-teal-600 bg-teal-50/50"
-                            : "border-slate-200 hover:border-teal-300"
+                            ? "border-teal-600 bg-teal-50/50 dark:bg-teal-950/40"
+                            : "border-slate-200 hover:border-teal-300 dark:border-slate-700 dark:hover:border-teal-600"
                       )}
                     >
                       <div>
-                        <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                          <CreditCard className="size-4 text-teal-600" />
+                        <p className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          <CreditCard className="size-4 text-teal-600 dark:text-teal-400" />
                           {provider.label}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                           {provider.description}
                         </p>
                       </div>
                       {provider.badge && (
-                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                           {provider.badge}
                         </span>
                       )}

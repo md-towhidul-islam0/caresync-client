@@ -180,40 +180,40 @@ export default function AboutPage() {
       {/* Our Vision & Mission */}
       <section
         aria-labelledby="vision-mission-heading"
-        className="bg-white py-16 sm:py-20 lg:py-24"
+        className="bg-white py-16 sm:py-20 lg:py-24 dark:bg-slate-950"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <header className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
               Purpose &amp; Direction
             </p>
             <h2
               id="vision-mission-heading"
-              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl"
+              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl dark:text-sky-100"
             >
               Our Vision &amp; Mission
             </h2>
           </header>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-12 lg:gap-8">
-            <article className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] transition-transform duration-300 hover:-translate-y-1 sm:p-8">
+            <article className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] transition-transform duration-300 hover:-translate-y-1 sm:p-8 dark:bg-slate-900 dark:ring-slate-800">
               <div className="flex size-12 items-center justify-center rounded-full bg-teal-600 text-white">
                 <Compass className="size-6" aria-hidden="true" />
               </div>
-              <h3 className="mt-5 text-xl font-bold text-blue-900">Our Vision</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-[15px]">
+              <h3 className="mt-5 text-xl font-bold text-blue-900 dark:text-sky-100">Our Vision</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-[15px] dark:text-slate-300">
                 A healthcare experience where every patient can discover qualified specialists,
                 understand consultation options clearly, and access timely medical care without
                 unnecessary friction or uncertainty.
               </p>
             </article>
 
-            <article className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] transition-transform duration-300 hover:-translate-y-1 sm:p-8">
+            <article className="rounded-md bg-[#edf8fa] p-6 ring-1 ring-teal-900/[0.06] transition-transform duration-300 hover:-translate-y-1 sm:p-8 dark:bg-slate-900 dark:ring-slate-800">
               <div className="flex size-12 items-center justify-center rounded-full bg-blue-900 text-white">
                 <Target className="size-6" aria-hidden="true" />
               </div>
-              <h3 className="mt-5 text-xl font-bold text-blue-900">Our Mission</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-[15px]">
+              <h3 className="mt-5 text-xl font-bold text-blue-900 dark:text-sky-100">Our Mission</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-[15px] dark:text-slate-300">
                 To bridge patients and verified medical professionals through real-time slot
                 scheduling, transparent fees, and dependable digital consultation tools that
                 respect both patient time and clinical standards.
@@ -226,20 +226,20 @@ export default function AboutPage() {
       {/* Healthcare Advisory Team */}
       <section
         aria-labelledby="advisory-team-heading"
-        className="bg-[#edf8fa] py-16 sm:py-20 lg:py-24"
+        className="bg-[#edf8fa] py-16 sm:py-20 lg:py-24 dark:bg-slate-950"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <header className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
               Medical Leadership
             </p>
             <h2
               id="advisory-team-heading"
-              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl"
+              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl dark:text-sky-100"
             >
               Healthcare Advisory Team
             </h2>
-            <p className="mt-3 text-sm text-slate-600">
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
               Experienced clinicians guiding our specialist directory and patient care standards.
             </p>
           </header>
@@ -251,9 +251,9 @@ export default function AboutPage() {
             {ADVISORY_TEAM.map((advisor) => (
               <li
                 key={advisor.name}
-                className="group flex flex-col items-center rounded-md bg-white p-6 text-center shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[4px_10px_24px_rgba(15,23,42,0.12)]"
+                className="group flex flex-col items-center rounded-md bg-white p-6 text-center shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[4px_10px_24px_rgba(15,23,42,0.12)] dark:bg-slate-900 dark:ring-slate-800"
               >
-                <div className="relative size-24 overflow-hidden rounded-full bg-slate-100 ring-4 ring-[#edf8fa]">
+                <div className="relative size-24 overflow-hidden rounded-full bg-slate-100 ring-4 ring-[#edf8fa] dark:bg-slate-800 dark:ring-slate-800">
                   <Image
                     src={advisor.image}
                     alt={advisor.name}
@@ -262,11 +262,11 @@ export default function AboutPage() {
                     className="object-cover"
                   />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-blue-900">{advisor.name}</h3>
-                <p className="mt-1 text-xs font-semibold text-teal-600">
+                <h3 className="mt-4 text-base font-bold text-blue-900 dark:text-sky-100">{advisor.name}</h3>
+                <p className="mt-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
                   {advisor.qualifications}
                 </p>
-                <p className="mt-2 text-xs leading-5 text-slate-600">{advisor.specialty}</p>
+                <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{advisor.specialty}</p>
               </li>
             ))}
           </ul>
@@ -276,20 +276,20 @@ export default function AboutPage() {
       {/* Partner Medical Centers */}
       <section
         aria-labelledby="partner-centers-heading"
-        className="bg-white py-16 sm:py-20 lg:py-24"
+        className="bg-white py-16 sm:py-20 lg:py-24 dark:bg-slate-950"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <header className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
               Care Network
             </p>
             <h2
               id="partner-centers-heading"
-              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl"
+              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl dark:text-sky-100"
             >
               Partner Medical Centers
             </h2>
-            <p className="mt-3 text-xs font-medium text-slate-500">
+            <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
               Illustrative network of hospitals, clinics, and diagnostic centers
             </p>
           </header>
@@ -301,16 +301,16 @@ export default function AboutPage() {
             {PARTNER_CENTERS.map((center) => (
               <li
                 key={center.name}
-                className="flex flex-col justify-between rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[4px_10px_24px_rgba(15,23,42,0.12)]"
+                className="flex flex-col justify-between rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[4px_10px_24px_rgba(15,23,42,0.12)] dark:bg-slate-900 dark:ring-slate-800"
               >
                 <div>
-                  <div className="flex size-11 items-center justify-center rounded-full bg-[#edf8fa] text-teal-600">
+                  <div className="flex size-11 items-center justify-center rounded-full bg-[#edf8fa] text-teal-600 dark:bg-slate-800 dark:text-teal-400">
                     <Building2 className="size-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-blue-900">{center.name}</h3>
-                  <p className="mt-1 text-xs font-medium text-slate-500">{center.type}</p>
+                  <h3 className="mt-4 text-base font-bold text-blue-900 dark:text-sky-100">{center.name}</h3>
+                  <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{center.type}</p>
                 </div>
-                <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300">
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
                   {center.city}
                 </p>
@@ -323,16 +323,16 @@ export default function AboutPage() {
       {/* Core Clinical Standards */}
       <section
         aria-labelledby="clinical-standards-heading"
-        className="bg-[#edf8fa] py-16 sm:py-20 lg:py-24"
+        className="bg-[#edf8fa] py-16 sm:py-20 lg:py-24 dark:bg-slate-950"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <header className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs">
+            <p className="text-[11px] font-semibold tracking-[0.32em] text-teal-600 uppercase sm:text-xs dark:text-teal-400">
               Our Commitment
             </p>
             <h2
               id="clinical-standards-heading"
-              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl"
+              className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-blue-900 sm:text-4xl dark:text-sky-100"
             >
               Core Clinical Standards
             </h2>
@@ -347,13 +347,13 @@ export default function AboutPage() {
               return (
                 <li
                   key={standard.title}
-                  className="rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] transition-transform duration-300 hover:-translate-y-1"
+                  className="rounded-md bg-white p-6 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] transition-transform duration-300 hover:-translate-y-1 dark:bg-slate-900 dark:ring-slate-800"
                 >
-                  <div className="flex size-11 items-center justify-center rounded-full bg-[#edf8fa] text-teal-600">
+                  <div className="flex size-11 items-center justify-center rounded-full bg-[#edf8fa] text-teal-600 dark:bg-slate-800 dark:text-teal-400">
                     <Icon className="size-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-blue-900">{standard.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{standard.description}</p>
+                  <h3 className="mt-4 text-base font-bold text-blue-900 dark:text-sky-100">{standard.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{standard.description}</p>
                 </li>
               );
             })}

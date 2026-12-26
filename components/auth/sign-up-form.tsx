@@ -287,7 +287,7 @@ export function SignUpForm() {
       />
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as</legend>
+        <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">I am joining as</legend>
         <div role="radiogroup" aria-label="Account type" className="grid gap-3 sm:grid-cols-2">
           {roles.map(({ value, label, description, icon: Icon }) => {
             const selected = role === value;
@@ -305,27 +305,31 @@ export function SignUpForm() {
                 className={cn(
                   "relative flex items-start gap-3 rounded-xl border p-4 text-left transition-all",
                   selected
-                    ? "border-blue-500 bg-blue-50/60 ring-4 ring-blue-500/10"
-                    : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"
+                    ? "border-blue-500 bg-blue-50/60 ring-4 ring-blue-500/10 dark:border-blue-400 dark:bg-blue-950/40 dark:ring-blue-400/20"
+                    : "border-slate-200 hover:border-blue-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-blue-500 dark:hover:bg-slate-800/60"
                 )}
               >
                 <span
                   className={cn(
                     "grid size-10 shrink-0 place-items-center rounded-lg transition-colors",
-                    selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+                    selected
+                      ? "bg-blue-600 text-white dark:bg-blue-500"
+                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                   )}
                 >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="pr-5">
-                  <span className="block text-sm font-semibold text-slate-900">{label}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                  <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {label}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {description}
                   </span>
                 </span>
                 {selected && (
                   <CircleCheck
-                    className="absolute top-3 right-3 size-4 text-blue-600"
+                    className="absolute top-3 right-3 size-4 text-blue-600 dark:text-blue-400"
                     aria-hidden="true"
                   />
                 )}
@@ -333,15 +337,20 @@ export function SignUpForm() {
             );
           })}
         </div>
-        {errors.role && <p className="mt-1.5 text-xs text-red-600">{errors.role}</p>}
+        {errors.role && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{errors.role}</p>}
       </fieldset>
 
       {role === "doctor" && (
-        <div className="animate-in fade-in-0 slide-in-from-top-1 flex gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4 duration-200">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-teal-600" aria-hidden="true" />
+        <div className="animate-in fade-in-0 slide-in-from-top-1 flex gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4 duration-200 dark:border-teal-900/60 dark:bg-teal-950/40">
+          <ShieldCheck
+            className="mt-0.5 size-5 shrink-0 text-teal-600 dark:text-teal-400"
+            aria-hidden="true"
+          />
           <div className="text-sm">
-            <p className="font-medium text-teal-900">Professional verification required</p>
-            <p className="mt-1 text-xs leading-relaxed text-teal-800/80">
+            <p className="font-medium text-teal-900 dark:text-teal-100">
+              Professional verification required
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-teal-800/80 dark:text-teal-200/80">
               After registering you will complete your professional profile and upload verification
               documents, such as your medical license and ID. Doctor accounts are reviewed before
               they go live.
@@ -353,16 +362,16 @@ export function SignUpForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md disabled:pointer-events-none disabled:opacity-70"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 hover:shadow-md disabled:pointer-events-none disabled:opacity-70 dark:bg-blue-500 dark:shadow-blue-500/20 dark:hover:bg-blue-600"
       >
         {submitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
         {submitting ? "Creating account..." : "Create Account"}
       </button>
 
-      <div className="flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />
+      <div className="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         or
-        <span className="h-px flex-1 bg-slate-200" />
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
 
       <GoogleButton
@@ -372,15 +381,15 @@ export function SignUpForm() {
         onClick={handleGoogleSignUp}
       />
 
-      <p className="text-center text-xs leading-relaxed text-slate-400">
+      <p className="text-center text-xs leading-relaxed text-slate-400 dark:text-slate-500">
         By creating an account you agree to the HealthHelp Terms of Service and Privacy Policy.
       </p>
 
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
         Already have an account?{" "}
         <Link
           href="/sign-in"
-          className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+          className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
         >
           Sign in
         </Link>

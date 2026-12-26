@@ -15,17 +15,17 @@ const GRID_CLASS =
 
 function DoctorCardSkeleton() {
   return (
-    <div className="flex h-full animate-pulse items-center gap-4 rounded-md bg-white p-5 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] motion-reduce:animate-none sm:gap-6 sm:p-6">
-      <span className="size-24 shrink-0 rounded-full bg-slate-100 sm:size-[6.75rem]" />
+    <div className="flex h-full animate-pulse items-center gap-4 rounded-md bg-white p-5 shadow-[2px_4px_14px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.04] motion-reduce:animate-none sm:gap-6 sm:p-6 dark:bg-slate-900 dark:shadow-none dark:ring-slate-800">
+      <span className="size-24 shrink-0 rounded-full bg-slate-100 sm:size-[6.75rem] dark:bg-slate-800" />
       <div className="min-w-0 flex-1">
-        <span className="block h-4 w-3/4 rounded bg-slate-100" />
-        <span className="mt-2 block h-3 w-1/2 rounded bg-slate-100" />
-        <span className="mt-5 block h-2.5 w-20 rounded bg-slate-100" />
-        <span className="mt-1.5 block h-3 w-32 rounded bg-slate-100" />
-        <span className="mt-3 block h-2.5 w-20 rounded bg-slate-100" />
-        <span className="mt-1.5 block h-3 w-40 max-w-full rounded bg-slate-100" />
-        <span className="mt-3 block h-2.5 w-24 rounded bg-slate-100" />
-        <span className="mt-1.5 block h-3 w-28 rounded bg-slate-100" />
+        <span className="block h-4 w-3/4 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-2 block h-3 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-5 block h-2.5 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-1.5 block h-3 w-32 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-3 block h-2.5 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-1.5 block h-3 w-40 max-w-full rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-3 block h-2.5 w-24 rounded bg-slate-100 dark:bg-slate-800" />
+        <span className="mt-1.5 block h-3 w-28 rounded bg-slate-100 dark:bg-slate-800" />
       </div>
     </div>
   );

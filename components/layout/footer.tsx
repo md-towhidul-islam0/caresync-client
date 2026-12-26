@@ -20,13 +20,13 @@ const quickLinks = [
 const patientLinks = [
   { label: "Book Appointment", href: "/specialists" },
   { label: "My Appointments", href: "/my-appointments" },
-  { label: "Patient Dashboard", href: "/dashboard" },
+  { label: "Patient Dashboard", href: "/patient" },
   { label: "Help Center", href: "/contact" },
 ];
 
 const doctorLinks = [
   { label: "Join as Doctor", href: "/sign-up" },
-  { label: "Doctor Dashboard", href: "/dashboard" },
+  { label: "Doctor Dashboard", href: "/doctor" },
   { label: "Verification", href: "/about#verification" },
 ];
 
@@ -60,7 +60,7 @@ function FooterColumn({
 }) {
   return (
     <nav aria-label={title}>
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
       <ul className="mt-4 space-y-2.5">
         {links.map(({ label, href }) => (
           <li key={label}>
@@ -85,7 +85,7 @@ export function Footer() {
               aria-label="HealthHelp home"
               className="inline-block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
             >
-              <span className="relative block h-12 w-48 overflow-hidden sm:h-14 sm:w-56">
+              <span className="relative block h-12 w-48 overflow-hidden sm:h-14 sm:w-56 dark:rounded-lg dark:bg-white/95">
                 <Image
                   src={logo}
                   alt="HealthHelp"
@@ -129,14 +129,14 @@ export function Footer() {
           <FooterColumn title="For Doctors" links={doctorLinks} />
 
           <nav aria-label="Contact information">
-            <h3 className="text-sm font-semibold text-slate-900">Contact</h3>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Contact</h3>
             <address className="mt-4 space-y-4 not-italic">
               {contactDetails.map(({ label, value, Icon }) => (
                 <div key={label} className="flex items-start gap-2.5">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden="true" />
+                  <Icon className="mt-0.5 size-4 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <div className="min-w-0 text-sm">
-                    <p className="text-xs text-slate-400">{label}</p>
-                    <p className="mt-0.5 break-words text-xs text-slate-500 xl:text-sm">{value}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">{label}</p>
+                    <p className="mt-0.5 break-words text-xs text-slate-500 dark:text-slate-400 xl:text-sm">{value}</p>
                   </div>
                 </div>
               ))}
@@ -145,8 +145,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-200">
-        <div className="flex w-full flex-col gap-3 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10 xl:px-16">
+      <div className="border-t border-slate-200 dark:border-slate-800">
+        <div className="flex w-full flex-col gap-3 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10 xl:px-16">
           <p>© {new Date().getFullYear()} HealthHelp. All rights reserved.</p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">

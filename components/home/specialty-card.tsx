@@ -21,7 +21,7 @@ export function SpecialtyCard({ specialty }: { specialty: Specialty }) {
       </span>
 
       <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
-        <h3 className="text-lg font-bold tracking-tight text-teal-600 transition-colors duration-300 group-hover:text-teal-300 group-focus-visible:text-teal-300 xl:text-xl">
+        <h3 className="text-lg font-bold tracking-tight text-teal-600 transition-colors duration-300 group-hover:text-teal-300 group-focus-visible:text-teal-300 xl:text-xl dark:text-teal-400">
           {name}
         </h3>
         <span
