@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { stripe } from "../../../lib/stripe";
+import { serverAuthFetch } from "@/lib/api-server";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -25,17 +26,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cookieHeader = req.headers.get("cookie") || "";
-    const validationRes = await fetch(
+    const validationRes = await serverAuthFetch(
       `${API_BASE}/api/v1/booking/${bookingId}/checkout`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          cookie: cookieHeader,
         },
         body: JSON.stringify({ paymentMethod }),
-      }
+      },
+      req.headers
     );
 
     const validationJson = await validationRes.json();

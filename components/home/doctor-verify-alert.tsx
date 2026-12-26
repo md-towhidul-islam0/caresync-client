@@ -9,6 +9,19 @@ type VerificationBannerState =
   | { kind: "rejected"; reviewNote?: string }
   | { kind: "unverified" };
 
+function normalizeVerificationStatus(
+  status?: string
+): "approved" | "pending" | "rejected" | "unverified" {
+  if (status === "pending" || status === "rejected") {
+    return status;
+  }
+  // Older approvals stored the typo "approve"; accept both values.
+  if (status === "approved" || status === "approve") {
+    return "approved";
+  }
+  return "unverified";
+}
+
 async function getDoctorVerificationState(): Promise<VerificationBannerState> {
   const reqHeaders = await headers();
   const session = await auth.api.getSession({ headers: reqHeaders });
@@ -24,25 +37,38 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
     return { kind: "hidden" };
   }
 
+  const status = normalizeVerificationStatus(user.verificationStatus);
+  const locallyVerified =
+    user.isVerified === true || user.isVerified === "true" || status === "approved";
+
+  // A verified doctor should never see a verification banner.
+  if (locallyVerified) {
+    return { kind: "hidden" };
+  }
+
   const fallbackState: VerificationBannerState =
-    user.isVerified === true || user.verificationStatus === "approved"
-      ? { kind: "hidden" }
-      : user.verificationStatus === "pending"
-        ? { kind: "pending" }
-        : user.verificationStatus === "rejected"
-          ? { kind: "rejected" }
-          : { kind: "unverified" };
+    status === "pending"
+      ? { kind: "pending" }
+      : status === "rejected"
+        ? { kind: "rejected" }
+        : { kind: "unverified" };
 
   const apiBase =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
 
   try {
-    const res = await fetch(`${apiBase}/api/v1/verification/status`, {
-      headers: {
-        cookie: reqHeaders.get("cookie") ?? "",
-      },
-      cache: "no-store",
-    });
+    // The verification status endpoint reads the user from `req.user` or
+    // `?userId=`. Pass the authenticated session's user ID so the lookup uses
+    // approved doctor/clinic profiles and pending/rejected applications.
+    const res = await fetch(
+      `${apiBase}/api/v1/verification/status?userId=${encodeURIComponent(user.id)}`,
+      {
+        headers: {
+          cookie: reqHeaders.get("cookie") ?? "",
+        },
+        cache: "no-store",
+      }
+    );
 
     if (!res.ok) {
       return fallbackState;
@@ -53,14 +79,23 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
       data?: VerificationBannerState;
     };
 
-    if (
-      !payload.data ||
-      (payload.data.kind === "hidden" && fallbackState.kind !== "hidden")
-    ) {
+    const remote = payload.data;
+    if (!remote) {
       return fallbackState;
     }
 
-    return payload.data;
+    // Approved doctor/clinic profiles in the API database mean verified.
+    if (remote.kind === "hidden") {
+      return { kind: "hidden" };
+    }
+
+    if (remote.kind === "pending" || remote.kind === "rejected") {
+      return remote;
+    }
+
+    // Keep a more specific local state (pending/rejected) over a generic
+    // "unverified" response.
+    return fallbackState;
   } catch {
     return fallbackState;
   }
@@ -68,7 +103,6 @@ async function getDoctorVerificationState(): Promise<VerificationBannerState> {
 
 export async function DoctorVerifyAlert() {
   const state = await getDoctorVerificationState();
-  console.log(state)
   if (state.kind === "hidden") {
     return null;
   }

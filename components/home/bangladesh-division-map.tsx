@@ -59,8 +59,8 @@ const DIVISIONS: DivisionRegion[] = [
     fillClass: "fill-teal-600 dark:fill-teal-700",
   },
   {
-    id: "Barishal",
-    name: "Barishal",
+    id: "Barisal",
+    name: "Barisal",
     path: "M176,274 L206,274 L228,284 L232,316 L220,348 L198,362 L176,356 L168,328 L168,314 Z",
     labelPos: [198, 320],
     fillClass: "fill-teal-500 dark:fill-teal-600",

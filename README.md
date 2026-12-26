@@ -54,6 +54,7 @@ This repository contains the **Next.js frontend** for HealthHelp. It includes:
 - Public marketing and discovery pages built with the Next.js App Router and React Server Components.
 - Role-gated Patient, Doctor, and Admin consoles with a shared sidebar shell.
 - Better Auth authentication with email/password, optional Google OAuth, and role/verification fields.
+- JWT-bearing API calls: a server-side `/api/token` route signs a short-lived HS256 Bearer JWT (via `jose`) for the active Better Auth session, and shared browser/server fetch helpers attach it to companion API requests.
 - Server-side catalog, trust-data, and doctor-queue access to MongoDB.
 - Next.js Route Handlers for Stripe Checkout, payment verification, webhooks, and authenticated doctor workflows.
 - Integration with the companion **Express + MongoDB API** for core domain operations such as booking, schedules, verification, admin management, AI chat, and image uploads.
@@ -78,7 +79,7 @@ This repository contains the **Next.js frontend** for HealthHelp. It includes:
 - **Doctor or clinic verification** — Submit a guided verification application with credentials, license details, practice information, profile image, and supporting documents.
 - **Specialist overview** — See today's appointments, pending queue, completed consultations, and ratings.
 - **Schedule and slot management** — Create, edit, and remove weekly chambers with weekdays, start/end times, breaks, slot duration, capacity, fees, and consultation types.
-- **Patient queue and consultation workspace** — View the signed-in doctor's patient queue, move consultations through `waiting`, `in_progress`, `completed`, and `cancelled`, and save diagnosis, clinical notes, and prescriptions.
+- **Patient queue and consultation workspace** — View the signed-in doctor's patient queue (only bookings with a successful `payment` record are included; unpaid bookings are excluded from queues, KPIs, and analytics), move consultations through `waiting`, `in_progress`, `completed`, and `cancelled`, and save diagnosis, clinical notes, and prescriptions.
 - **Analytics** — Review total earnings, in-person vs. online consultations, completion rate, and monthly performance.
 - **Profile settings** — Update account details and the public doctor profile, including specialty, qualifications, experience, fee, workplace, working area, bio, and avatar.
 
@@ -113,7 +114,7 @@ This repository contains the **Next.js frontend** for HealthHelp. It includes:
 | Styling | **Tailwind CSS v4**, `tw-animate-css` | CSS-first configuration with design tokens in `app/globals.css` |
 | Components | **shadcn/ui** (`base-nova` style) + **Base UI** | Accessible primitives and project UI components under `components/ui` |
 | Icons and motion | **lucide-react**, **framer-motion** | Reduced-motion hook used for animation-heavy sections |
-| Authentication | **Better Auth 1.7** + MongoDB adapter | Email/password, optional Google OAuth, custom role/verification fields |
+| Authentication | **Better Auth 1.7** + **jose 6 (JWT)** + MongoDB adapter | Email/password, optional Google OAuth, custom role/verification fields; `jose` signs HS256 Bearer JWTs for the companion API |
 | Database | **MongoDB Node driver 7** | Direct server-side reads for catalog, trust data, and doctor workflows |
 | Payments | **Stripe Node SDK 23** + `@stripe/stripe-js` | Hosted Stripe Checkout, webhook verification, BDT payments |
 | Theming | **next-themes** | Class-based light/dark themes, light default |
@@ -133,6 +134,7 @@ flowchart LR
         SC["Server Components<br/>catalog, trust data, doctor overview"]
         RH["Route Handlers<br/>/api/*"]
         BA["Better Auth<br/>/api/auth/*"]
+        Token["/api/token<br/>signs Bearer JWT"]
     end
 
     subgraph Services["Data and Services"]
@@ -144,11 +146,14 @@ flowchart LR
     UI --> SC
     UI --> RH
     UI --> BA
-    UI -->|"REST calls<br/>NEXT_PUBLIC_API_URL"| API
+    UI -->|"session cookie"| Token
+    UI -->|"REST calls + Bearer JWT<br/>NEXT_PUBLIC_API_URL"| API
     SC --> Mongo
+    SC -->|"serverAuthFetch<br/>Bearer JWT"| API
     BA --> Mongo
+    Token --> Mongo
     RH --> Mongo
-    RH -->|"validation and verification"| API
+    RH -->|"serverAuthFetch / x-internal-secret"| API
     API --> Mongo
     RH -->|"create Checkout Session"| Stripe
     Stripe -->|"checkout.session.completed webhook"| RH
@@ -157,8 +162,9 @@ flowchart LR
 **Data-access patterns**
 
 - **Catalog and dashboard server code** reads MongoDB directly (`lib/catalog.ts` for the public doctor directory, `lib/trust-db.ts` for homepage trust metrics, and `lib/doctor-db.ts` for the doctor overview, patient queue, and analytics).
-- **Interactive domain workflows** in client components call the companion API from `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:5000`).
-- **Next.js Route Handlers** act as a thin backend-for-frontend: they enforce the doctor session where needed, read MongoDB for doctor queues, verify Stripe sessions, and forward trusted server-to-server calls to the companion API.
+- **Interactive domain workflows** in client components call the companion API from `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:5000`). Protected calls go through `authFetch` (`lib/api-client.ts`), which obtains an in-memory Bearer JWT from `POST /api/token`, sends `Authorization: Bearer <jwt>`, and retries once with a refreshed token after a `401`.
+- **JWT token bridge** — `app/api/token/route.ts` reads the active Better Auth session with `getServerSessionUser`, signs an HS256 JWT with `jose` (`signApiTokenForUser` in `lib/api-server.ts`) using `JWT_SECRET` and `JWT_EXPIRES_IN` (default `1h`), and returns it to the browser. The companion API verifies the same token with the same `JWT_SECRET`.
+- **Next.js Route Handlers** act as a thin backend-for-frontend: they enforce the doctor session where needed, read MongoDB for doctor queues, verify Stripe sessions, and forward trusted server-to-server calls to the companion API. Server Components and Route Handlers call protected API routes through `serverAuthFetch` (`lib/api-server.ts`), which signs a short-lived Bearer JWT for the current Better Auth user; Stripe payment confirmation and webhook handlers instead send `x-internal-secret` when `INTERNAL_API_SECRET` is configured.
 - **Better Auth** talks to MongoDB directly through its adapter. See [Authentication and Roles](#authentication-and-roles).
 - **Demo fixtures** live in `data/{admin,doctor,patient}/*.mock.ts` as typed sample console data; the homepage trust endpoint also falls back to clearly labelled demo values (`source: "demo"`) when there is not enough live MongoDB data.
 
@@ -180,6 +186,7 @@ flowchart LR
 │   │   └── layout.tsx             # Shared sidebar shell
 │   ├── api/
 │   │   ├── auth/[...all]/         # Better Auth handler
+│   │   ├── token/                 # POST /api/token: signs a short-lived Bearer JWT
 │   │   ├── bookings/[bookingId]/verify-payment/
 │   │   ├── checkout_sessions/
 │   │   ├── doctor/patients/       # Doctor queue, status, and consultation handlers
@@ -212,6 +219,8 @@ flowchart LR
 ├── hooks/                         # use-api, use-mobile, use-prefers-reduced-motion
 ├── image/                         # Locally imported brand, hero, and CTA imagery
 ├── lib/
+│   ├── api-client.ts              # Browser authFetch, getApiToken, clearApiToken (Bearer JWT)
+│   ├── api-server.ts              # Server JWT signer and serverAuthFetch wrapper
 │   ├── auth.ts / auth-client.ts   # Better Auth server and client setup
 │   ├── auth-errors.ts
 │   ├── catalog.ts                 # Server-side doctor directory and specialty reads
@@ -304,13 +313,21 @@ These Next.js Route Handlers live under `app/api/` and run on the server.
 | Route | Methods | Purpose |
 | --- | --- | --- |
 | `/api/auth/[...all]` | `GET`, `POST` | Better Auth catch-all handler (`toNextJsHandler`). |
-| `/api/checkout_sessions` | `POST` | Validates a booking with the companion API, creates a Stripe Checkout Session for the consultation fee in BDT, and returns the hosted checkout URL and session ID. |
-| `/api/bookings/[bookingId]/verify-payment` | `POST` | Verifies that a Stripe session belongs to the booking and is paid, then forwards payment details to the companion API's booking verification endpoint. |
+| `/api/token` | `POST` | Verifies the active Better Auth session and signs a short-lived HS256 Bearer JWT with `jose` (`JWT_SECRET`, `JWT_EXPIRES_IN`) for companion API calls. Returns `401` when no user is signed in. |
+| `/api/checkout_sessions` | `POST` | Validates a booking with the companion API using a server-signed Bearer JWT (`serverAuthFetch`), creates a Stripe Checkout Session for the consultation fee in BDT, and returns the hosted checkout URL and session ID. |
+| `/api/bookings/[bookingId]/verify-payment` | `POST` | Verifies that a Stripe session belongs to the booking and is paid, then forwards payment details to the companion API's booking verification endpoint with `x-internal-secret` when configured. |
 | `/api/stripe/webhook` | `POST` | Verifies the Stripe signature, handles `checkout.session.completed`, and marks the booking paid through the companion API. |
 | `/api/doctor/patients` | `GET` | Returns the signed-in doctor's patient queue from MongoDB. |
 | `/api/doctor/patients/[id]/status` | `PATCH` | Updates consultation status (`waiting`, `in_progress`, `completed`, `cancelled`) for a booking owned by the signed-in doctor. |
 | `/api/doctor/patients/[id]/consultation` | `PATCH` | Saves diagnosis, consultation notes, and prescriptions for a booking owned by the signed-in doctor. |
 | `/api/home/trust` | `GET` | Builds homepage trust metrics and testimonials from MongoDB, using clearly labelled sample values when live data is insufficient. |
+
+**Calling protected companion API routes**
+
+- **Browser components/pages** use `authFetch` from `lib/api-client.ts`. It fetches `POST /api/token` once, caches the JWT in memory, sends `Authorization: Bearer <jwt>`, and refreshes + retries once on a `401`.
+- **Server Components and Route Handlers** use `serverAuthFetch` from `lib/api-server.ts`, which signs a JWT for the current Better Auth session on the server (`getServerApiToken` / `signApiTokenForUser`).
+- **Sign-out handlers** call `clearApiToken()` before `authClient.signOut()` so a stale token is not reused after logout.
+- Protected companion API calls without a valid Bearer JWT return `401`; a valid token whose role does not match (for example a patient calling an admin endpoint) returns `403`.
 
 ---
 
@@ -349,7 +366,7 @@ npm install
 npm run dev
 ```
 
-Make sure the API is configured to listen on port `5000` (for example, `PORT=5000` in the API `.env`), allows the client origin via CORS (`FRONTEND_URL=http://localhost:3000`), and shares the same MongoDB database. See the [Companion API](#companion-api) section for the endpoints the client consumes.
+Make sure the API is configured to listen on port `5000` (for example, `PORT=5000` in the API `.env`), allows the client origin via CORS (`FRONTEND_URL=http://localhost:3000`), shares the same MongoDB database, and uses the same `JWT_SECRET` as the client `.env` (otherwise protected API calls return `401`). See the [Companion API](#companion-api) section for the endpoints the client consumes.
 
 ### 4. Seed catalog data (optional)
 
@@ -398,7 +415,9 @@ All variables are server-side unless prefixed with `NEXT_PUBLIC_`. Values below 
 | `BETTER_AUTH_SECRET` | Yes | Secret used by Better Auth to sign sessions and tokens. Use a long random value. |
 | `BETTER_AUTH_URL` | Yes | Public base URL of this client, e.g. `http://localhost:3000` in development. Must match the URL users sign in from. |
 | `NEXT_PUBLIC_API_URL` | Yes | Base URL of the companion API. Falls back to `http://localhost:5000` in code. Browser requests go directly to this URL, so the API must allow the client origin via CORS. |
-| `INTERNAL_API_SECRET` | Recommended | Shared secret sent as the `x-internal-secret` header on server-to-server payment verification/webhook calls. Set the same value on the API if it enforces this header. |
+| `JWT_SECRET` | Yes (production) | Secret used by `jose` in `lib/api-server.ts` and `app/api/token/route.ts` to sign HS256 Bearer JWTs for the companion API. Must be **the same value** as the API's `JWT_SECRET`. If omitted, both sides fall back to a shared development-only default that must not be used in production. |
+| `JWT_EXPIRES_IN` | No | Bearer token lifetime accepted by `jose` (for example `1h`, `30m`, `7d`). Defaults to `1h`. Set the same value on the API if you want matching reported expiry. |
+| `INTERNAL_API_SECRET` | Recommended | Shared secret sent as the `x-internal-secret` header on server-to-server payment verification/webhook calls (`POST /api/v1/booking/:id/verify-payment`). Set the same value on the API. |
 | `GOOGLE_CLIENT_ID` | Optional | Google OAuth client ID. Google sign-in is enabled only when both Google variables are set. |
 | `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret. Authorized redirect URI: `<client-origin>/api/auth/callback/google`. |
 | `STRIPE_SECRET_KEY` | Yes (for payments) | Stripe secret key used by checkout session creation, payment verification, webhook handling, and `/success`. |
@@ -419,6 +438,8 @@ MONGODB_DB=HealthHelp
 
 # Companion API
 NEXT_PUBLIC_API_URL=http://localhost:5000
+JWT_SECRET=replace-with-the-same-jwt-secret-used-by-the-api
+JWT_EXPIRES_IN=1h
 INTERNAL_API_SECRET=replace-with-the-same-secret-used-by-the-api
 
 # Google OAuth (optional)
@@ -431,7 +452,7 @@ STRIPE_WEBHOOK_SECRET=whsec_replace_me
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_replace_me
 ```
 
-> **Note:** `NEXT_PUBLIC_*` variables are inlined at build time. Restart the dev server after editing `.env`, and redeploy after changing them in production.
+> **Note:** `NEXT_PUBLIC_*` variables are inlined at build time. Restart the dev server after editing `.env`, and redeploy after changing them in production. `JWT_SECRET` must be identical in this client and the companion API; a mismatch makes every protected API request return `401`.
 
 ---
 
@@ -476,6 +497,23 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_replace_me
 - Doctor Route Handlers require an authenticated session, and consultation/status mutations only update bookings where `doctorId` matches the signed-in doctor.
 - Public doctor directories only expose doctors with `verificationStatus: "approved"` who are not suspended.
 
+### API JWT flow
+
+The companion API protects booking, payment, slot, and admin routes with stateless **Bearer JWTs** instead of cross-origin session cookies:
+
+- **Issuance** — `POST /api/token` (this app) verifies the Better Auth session and signs an HS256 JWT with `jose` using `JWT_SECRET`. Claims are `sub` (user ID), `role`, optional `email` and `name`, plus `iat` and `exp` from `JWT_EXPIRES_IN` (default `1h`). The token is cached in memory on the client (never `localStorage`) and refreshed on reload or after a `401`.
+- **Browser calls** — protected API calls use `authFetch` (`lib/api-client.ts`), which attaches `Authorization: Bearer <jwt>` and retries once with a fresh token on `401`.
+- **Server calls** — `serverAuthFetch` (`lib/api-server.ts`) signs a JWT for the signed-in Better Auth user and attaches it to API requests from Server Components and Route Handlers.
+- **Protected routes on the companion API**:
+  - `POST /api/v1/booking`, `GET /api/v1/booking/my`, `GET /api/v1/booking/:id`, `POST /api/v1/booking/:id/checkout`
+  - `GET /api/v1/payment/my`, `GET /api/v1/payment/booking/:bookingId`
+  - `/api/appointments/*` and `/api/slots` (JWT-protected aliases of booking operations and slot lookup)
+  - `/api/admin/*` and `/api/v1/admin/*` (requires `role: "admin"`)
+- **Status codes** — missing, malformed, or expired tokens return `401`; a valid token with a disallowed role (for example a patient or doctor token on admin routes) returns `403`; a confirmed-slot collision on booking/checkout/payment confirmation returns `409`.
+- **Public routes** — doctor directory and `/api/v1/doctor/search`, departments, schedules, verification submissions, AI chat, image uploads, `/api/analytics/operator`, and the legacy public slot list (`GET /api/v1/booking/slots`) do not require a token.
+- **Logout** — the sidebar, admin shell, and navbar sign-out handlers call `clearApiToken()` before `authClient.signOut()` so the cached token is dropped. Issued JWTs remain valid until expiry because they are stateless.
+- **Role changes and suspension** — a token carries the role captured at issuance. After an admin changes a user's role or suspends the account, the user must obtain a new token (sign out/in or refresh the cached token) for the change to take effect.
+
 ### Creating the first admin
 
 1. Create an account through `/sign-up`.
@@ -497,18 +535,20 @@ db.getSiblingDB("HealthHelp")
 
 ## Booking and Payment Flow
 
-1. **Choose a doctor and schedule** — On `/specialists/[id]`, the patient opens a chamber schedule, picks a date and an available time slot, selects `in_person` or `online`, and enters a contact phone number.
-2. **Create the booking** — The client sends `POST /api/v1/booking` to the companion API. The backend creates an unpaid booking with an expiry timestamp and returns its `_id`.
-3. **Open the booking page** — The patient is redirected to `/patient/bookings/[bookingId]`, which displays appointment details and a live payment countdown.
-4. **Start checkout** — "Pay Now" calls `POST /api/checkout_sessions` on this Next.js app. The route validates the booking with `POST /api/v1/booking/[bookingId]/checkout`, converts the consultation fee to paisa (`fee × 100`), creates a Stripe Checkout Session in BDT, and returns the hosted URL. The browser is redirected to Stripe.
-5. **Return and verify** — Stripe redirects back to `/patient/bookings/[bookingId]?session_id=...`. The page calls `POST /api/bookings/[bookingId]/verify-payment`, which retrieves the session, checks that `metadata.bookingId` matches and `payment_status === "paid"`, then forwards the result to `POST /api/v1/booking/[bookingId]/verify-payment` on the companion API.
-6. **Webhook confirmation** — For server-side confirmation, Stripe sends `checkout.session.completed` to `POST /api/stripe/webhook`. The route verifies the signature with `STRIPE_WEBHOOK_SECRET` and calls the same backend verification endpoint, optionally sending `x-internal-secret`.
-7. **After payment** — The confirmed booking and payment record appear in `/patient/appointments` and `/patient/payments`; paid patients can download a PDF receipt.
+1. **Choose a doctor and schedule** — On `/specialists/[id]`, the patient opens a chamber schedule, picks a date and an available time slot (loaded from the public `GET /api/v1/booking/slots` endpoint), selects `in_person` or `online`, and enters a contact phone number.
+2. **Create the booking** — Once signed in, the client sends `POST /api/v1/booking` with `authFetch` (attaching the Bearer JWT from `/api/token`). The backend derives the patient identity from the token, rejects slots already confirmed for that doctor/date/time with `409` (the modal shows the API's message), checks capacity and duplicates, creates an unpaid booking with an expiry timestamp, and returns its `_id`.
+3. **Open the booking page** — The patient is redirected to `/patient/bookings/[bookingId]`, which fetches the booking with `authFetch` (Bearer JWT), displays appointment details, and shows a live payment countdown.
+4. **Start checkout** — "Pay Now" calls `POST /api/checkout_sessions` on this Next.js app. The route validates the booking with `POST /api/v1/booking/[bookingId]/checkout` using a server-signed Bearer JWT (`serverAuthFetch`), converts the consultation fee to paisa (`fee × 100`), creates a Stripe Checkout Session in BDT, and returns the hosted URL. The browser is redirected to Stripe.
+5. **Return and verify** — Stripe redirects back to `/patient/bookings/[bookingId]?session_id=...`. The page calls `POST /api/bookings/[bookingId]/verify-payment`, which retrieves the session, checks that `metadata.bookingId` matches and `payment_status === "paid"`, then forwards the result to `POST /api/v1/booking/[bookingId]/verify-payment` on the companion API (with `x-internal-secret` when `INTERNAL_API_SECRET` is configured).
+6. **Webhook confirmation** — For server-side confirmation, Stripe sends `checkout.session.completed` to `POST /api/stripe/webhook`. The route verifies the signature with `STRIPE_WEBHOOK_SECRET` and calls the same backend verification endpoint, sending `x-internal-secret` when configured.
+7. **After payment** — The confirmed booking and payment record appear in `/patient/appointments` and `/patient/payments` (both fetched with `authFetch`); paid patients can download a PDF receipt.
 
 **Payment notes**
 
 - **Stripe is the only enabled provider.** SSLCommerz appears in the provider list as "Coming Soon", and `/api/checkout_sessions` rejects any method other than `"stripe"`.
+- **Confirmed-slot collisions** return `409` (`"This time slot is already booked for this doctor. Please choose another slot."`) when another confirmed booking exists for the same doctor, date, and start time; the booking modal surfaces this message and asks the patient to pick another slot.
 - If the patient cancels on Stripe, they return to `/patient/bookings/[bookingId]?canceled=true` and can retry while the payment countdown has not expired.
+- Payment pages and checkout fail with `401` if the session is missing or expired; `authFetch` refreshes the JWT once and retries, while server-side calls need an active Better Auth session to sign a token.
 - The Stripe webhook and the return-page verification are complementary; configure both for reliable confirmation.
 
 ---
@@ -539,19 +579,24 @@ The client talks to the companion Express + MongoDB API ([`caresync-api`](https:
 
 | Area | Endpoints consumed by the client |
 | --- | --- |
-| Catalog and profile | `GET /api/v1/doctor`<br/>`GET /api/v1/department`<br/>`GET /api/v1/doctor/profile?userId=...`<br/>`PATCH /api/v1/doctor/profile` |
+| Auth (optional direct API auth) | `POST /api/v1/auth/login`<br/>`POST /api/v1/auth/token`<br/>`GET /api/v1/auth/me` — this client normally signs its own JWTs in `/api/token` instead |
+| Catalog and profile | `GET /api/v1/doctor`<br/>`GET /api/v1/doctor/search?department=&minFee=&maxFee=&location=&q=&sort=&page=&limit=` (compound search with sorting and server-side pagination; available to API consumers) <br/>`GET /api/v1/department`<br/>`GET /api/v1/doctor/profile?userId=...`<br/>`PATCH /api/v1/doctor/profile` |
 | Schedules | `GET /api/v1/schedule/getschedule`<br/>`POST /api/v1/schedule`<br/>`PATCH /api/v1/schedule/:id`<br/>`DELETE /api/v1/schedule/:id` |
-| Bookings and payments | `POST /api/v1/booking`<br/>`GET /api/v1/booking/my?patientId=...`<br/>`GET /api/v1/booking/:id`<br/>`GET /api/v1/booking/slots?scheduleId=...&appointmentDate=...`<br/>`POST /api/v1/booking/:id/checkout`<br/>`POST /api/v1/booking/:id/verify-payment`<br/>`GET /api/v1/payment/my?patientId=...` |
+| Bookings and payments | `POST /api/v1/booking` **(Bearer JWT)**<br/>`GET /api/v1/booking/my` **(Bearer JWT)** (client appends legacy `?patientId=`, ignored when a token is present)<br/>`GET /api/v1/booking/:id` **(Bearer JWT)**<br/>`GET /api/v1/booking/slots?scheduleId=...&appointmentDate=...` (public legacy lookup used by the booking modal)<br/>`GET /api/slots?scheduleId=...&appointmentDate=...` **(Bearer JWT alias)**<br/>`POST /api/v1/booking/:id/checkout` **(Bearer JWT)**<br/>`POST /api/v1/booking/:id/verify-payment` (`x-internal-secret` when configured)<br/>`GET /api/v1/payment/my` **(Bearer JWT)** |
 | Verification | `POST /api/v1/verification/doctor`<br/>`POST /api/v1/verification/clinic`<br/>`GET /api/v1/verification/status` |
-| Admin | `GET /api/v1/admin/overview`<br/>`GET /api/v1/admin/users`<br/>`PATCH /api/v1/admin/users/:id/role`<br/>`PATCH /api/v1/admin/users/:id/status`<br/>`GET /api/v1/admin/verifications`<br/>`PATCH /api/v1/admin/verifications`<br/>`GET /api/v1/admin/transactions` |
+| Admin | `GET /api/v1/admin/overview`<br/>`GET /api/v1/admin/users`<br/>`PATCH /api/v1/admin/users/:id/role`<br/>`PATCH /api/v1/admin/users/:id/status`<br/>`GET /api/v1/admin/verifications`<br/>`PATCH /api/v1/admin/verifications`<br/>`GET /api/v1/admin/transactions` — all require **Bearer JWT with `role: "admin"`** (`401` unauthenticated, `403` non-admin) |
+| Analytics | `GET /api/analytics/operator` — MongoDB aggregation for total revenue, monthly appointment volume, and average doctor ratings (public) |
 | AI and uploads | `POST /api/v1/ai/chat`<br/>`POST /api/v1/upload/image` |
+
+Protected endpoints marked **Bearer JWT** expect `Authorization: Bearer <jwt>`; the client gets the token from `POST /api/token` in the browser (`authFetch`) or signs it on the server (`serverAuthFetch`).
 
 **Integration expectations**
 
-- The API should allow the client origin via CORS with credentials (`FRONTEND_URL` on the API side) because several requests rely on cookies/sessions.
-- Both services should point to the same MongoDB database (`HealthHelp`).
-- If the API validates `INTERNAL_API_SECRET`, set the same value in both `.env` files so server-to-server payment verification calls succeed.
-- The API's `server.ts` defaults to port `3000` unless `PORT` is set. Use `PORT=5000` (or update `NEXT_PUBLIC_API_URL`) to avoid colliding with Next.js.
+- **Matching JWT secret** — `JWT_SECRET` must be identical in the client and API `.env` files because the client signs HS256 tokens that the API verifies. `JWT_EXPIRES_IN` should also match if you want consistent expiry reporting. A mismatch causes protected requests to fail with `401`.
+- **CORS** — The API should allow the client origin via CORS (`FRONTEND_URL` on the API side) with credentials and the `Authorization` header, because browser requests include cookies for `/api/token` and send Bearer tokens to the API.
+- **Shared validation** — Both services should point to the same MongoDB database (`HealthHelp`), and the API enforces the booking/slot/admin rules even when called directly.
+- **Payment verification secret** — If the API validates `INTERNAL_API_SECRET`, set the same value in both `.env` files so server-to-server `verify-payment` calls succeed.
+- **Ports** — The API's `server.ts` defaults to port `3000` unless `PORT` is set. Use `PORT=5000` (or update `NEXT_PUBLIC_API_URL`) to avoid colliding with Next.js.
 
 ---
 
@@ -559,12 +604,12 @@ The client talks to the companion Express + MongoDB API ([`caresync-api`](https:
 
 The frontend is designed to deploy cleanly to **Vercel** (or any Node.js host that supports Next.js 16).
 
-1. **Deploy the companion API first** and note its public HTTPS URL. Ensure its MongoDB connection, `FRONTEND_URL`, `BETTER_AUTH_URL`, AI keys, ImgBB key, and any shared `INTERNAL_API_SECRET` are configured.
+1. **Deploy the companion API first** and note its public HTTPS URL. Ensure its MongoDB connection, `FRONTEND_URL`, `BETTER_AUTH_URL`, AI keys, ImgBB key, `JWT_SECRET` (and optional `JWT_EXPIRES_IN`), and any shared `INTERNAL_API_SECRET` are configured.
 2. **Create the frontend deployment** with:
    - Build command: `npm run build`
    - Start command: `npm run start` (handled automatically by Vercel)
    - Node.js `20.9+`
-3. **Set environment variables** in the hosting project settings: all required variables from [Environment Variables](#environment-variables). Set `NEXT_PUBLIC_API_URL` to the deployed API URL and `BETTER_AUTH_URL` to the deployed frontend URL.
+3. **Set environment variables** in the hosting project settings: all required variables from [Environment Variables](#environment-variables). Set `NEXT_PUBLIC_API_URL` to the deployed API URL, `BETTER_AUTH_URL` to the deployed frontend URL, and set `JWT_SECRET` to the **same long random value** as the API deployment.
 4. **Update auth and OAuth URLs**:
    - Add `https://<your-frontend-domain>/api/auth/callback/google` to the Google OAuth authorized redirect URIs.
    - Ensure the companion API's `FRONTEND_URL` matches the deployed frontend origin for CORS.
@@ -585,6 +630,10 @@ The frontend is designed to deploy cleanly to **Vercel** (or any Node.js host th
 | Sign-in works but a dashboard redirects to `/unauth` | The signed-in account's `role` does not match the portal. Check the `user` document in MongoDB (`patient`, `doctor`, or `admin`) and sign in again. |
 | Google sign-in shows "unavailable" | Both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` must be set. Verify the authorized redirect URI is exactly `<origin>/api/auth/callback/google` and that `BETTER_AUTH_URL` matches the origin. |
 | Payment succeeds on Stripe but the booking stays unpaid | Check `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and the Stripe CLI/dashboard webhook forwarding. Verify the companion API's `verify-payment` endpoint is reachable and any `INTERNAL_API_SECRET` matches. |
+| Protected API calls return `401` (bookings, payments, slots) | Confirm you are signed in so `POST /api/token` succeeds, `JWT_SECRET` is identical in the client and API `.env` files, and the token has not expired (`JWT_EXPIRES_IN`). `authFetch` refreshes once on `401`; a secret mismatch makes every retry fail. Restart both dev servers after editing `.env`. |
+| Admin pages or actions return `403` | The signed-in user's role is not `"admin"` (or the cached token was issued before a role change). Sign in with an admin account, or sign out and back in so `/api/token` mints a token with the current role. |
+| Booking fails with `409` "This time slot is already booked for this doctor" | Another **confirmed** booking exists for the same doctor, date, and start time. Choose a different date or time slot in the booking modal. |
+| `GET /api/v1/doctor/search` returns `400` | Check that `minFee` and `maxFee` are numbers with `minFee <= maxFee` and that `page`/`limit` are positive integers (`limit` is capped at `50`). |
 | Public catalog or homepage data is empty | Ensure MongoDB env variables point to the database used by the API and that the database has `specialties`, `doctor`/doctor records, and related data. Run `npm run seed:catalog` to insert sample catalog records. |
 | Remote doctor avatars or uploads do not render | Check that the image URL is on `i.ibb.co` or add its host to `next.config.ts`. Local seed portraits are served from `/doctors/*` in `public/`. |
 | Type errors or stale Next.js types | Run `npm run typecheck`. If Next.js generated route types look stale, run `npm run build` or restart `npm run dev`. |
@@ -601,6 +650,9 @@ These items are scaffolded or UI-only and still need backend or configuration wo
 - The contact ticket panel expects an `/api/contact` route that is not present in this repository yet.
 - Stripe is the only active payment provider; SSLCommerz is marked "Coming Soon".
 - Typed sample/mock fixtures remain under `data/{admin,doctor,patient}/*.mock.ts` for reference; live screens read from MongoDB or the companion API.
+- **JWT tokens are stateless.** Sign-out clears the in-memory cached token in the client, but an already-issued token remains valid at the companion API until `exp`. Role changes and account suspensions take effect for the client only after a new token is obtained (`401` refresh or sign-out/sign-in).
+- **Compound doctor search lives in the companion API** (`/api/v1/doctor/search`); the current `/specialists` pages read MongoDB directly and filter/search through existing catalog helpers rather than calling that endpoint.
+- **`/api/v1/doctor/profile`, schedule writes, and verification routes** are still public on the API and do not derive the caller identity from a JWT; the client sends the existing IDs/fields for those operations.
 
 ---
 

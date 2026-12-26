@@ -9,6 +9,7 @@ import logo from "@/image/HealthHelp Caring Heart Logo.png";
 import { getRoleLink, UserAvatar, UserMenu } from "@/components/layout/user-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { authClient } from "@/lib/auth-client";
+import { clearApiToken } from "@/lib/api-client";
 
 const mainLinks = [
   { label: "Home", href: "/" },
@@ -49,6 +50,7 @@ export function Navbar() {
 
   async function handleSignOut() {
     closeMenu();
+    clearApiToken();
     await authClient.signOut();
     router.push("/");
     router.refresh();

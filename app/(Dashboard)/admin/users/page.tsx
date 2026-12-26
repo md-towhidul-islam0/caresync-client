@@ -7,6 +7,7 @@ import {
   type UserRole,
 } from "@/data/admin";
 import { API_BASE } from "@/lib/patient-api";
+import { authFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -21,7 +22,7 @@ export default function AdminUsersPage() {
     async function loadUsers() {
       try {
         setIsLoading(true);
-        const res = await fetch(`${API_BASE}/api/v1/admin/users`, {
+        const res = await authFetch(`${API_BASE}/api/v1/admin/users`, {
           signal: controller.signal,
         });
         const json = await res.json();
@@ -65,7 +66,7 @@ export default function AdminUsersPage() {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)));
     setSelectedUser((prev) => (prev && prev.id === id ? { ...prev, role } : prev));
     try {
-      await fetch(`${API_BASE}/api/v1/admin/users/${id}/role`, {
+      await authFetch(`${API_BASE}/api/v1/admin/users/${id}/role`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role }),
@@ -89,7 +90,7 @@ export default function AdminUsersPage() {
       prev && prev.id === id ? { ...prev, accountStatus: nextStatus } : prev
     );
     try {
-      await fetch(`${API_BASE}/api/v1/admin/users/${id}/status`, {
+      await authFetch(`${API_BASE}/api/v1/admin/users/${id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountStatus: nextStatus }),

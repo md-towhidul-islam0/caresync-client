@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { authFetch } from "@/lib/api-client";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { AdminModal } from "@/components/admin/admin-modal";
@@ -105,7 +106,7 @@ export default function AdminVerificationsPage() {
       setError(null);
       const apiBase =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
-      const res = await fetch(`${apiBase}/api/v1/admin/verifications`, {
+      const res = await authFetch(`${apiBase}/api/v1/admin/verifications`, {
         signal,
         credentials: "include",
         cache: "no-store",
@@ -187,7 +188,7 @@ export default function AdminVerificationsPage() {
 
       const apiBase =
         process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000";
-      const res = await fetch(`${apiBase}/api/v1/admin/verifications`, {
+      const res = await authFetch(`${apiBase}/api/v1/admin/verifications`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

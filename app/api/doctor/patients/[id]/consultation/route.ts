@@ -45,7 +45,11 @@ export async function PATCH(
 
     const db = await getDb();
     const result = await db.collection("booking").updateOne(
-      { _id: new ObjectId(id), doctorId: session.user.id },
+      {
+        _id: new ObjectId(id),
+        doctorId: session.user.id,
+        paymentStatus: "paid",
+      },
       { $set: updateDoc }
     );
 

@@ -15,6 +15,7 @@ import {
 
 type AdminMonthlyRevenue = { month: string; revenue: number; appointments: number };
 import { API_BASE } from "@/lib/patient-api";
+import { serverAuthFetch } from "@/lib/api-server";
 import { fetchAdminDoctors } from "@/lib/doctors";
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -35,7 +36,7 @@ export default async function AdminOverviewPage() {
   let recentTransactions: AdminTransactionRecord[] = [];
 
   try {
-    const res = await fetch(`${API_BASE}/api/v1/admin/overview`, {
+    const res = await serverAuthFetch(`${API_BASE}/api/v1/admin/overview`, {
       cache: "no-store",
     });
     if (res.ok) {

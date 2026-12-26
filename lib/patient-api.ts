@@ -4,6 +4,7 @@ import type {
   PatientPayment,
 } from "@/data/patient";
 import type { BookingData } from "./payments";
+import { authFetch } from "./api-client";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -84,8 +85,9 @@ export function mapPaymentRecord(p: ApiPaymentRecord): PatientPayment {
 export async function fetchPatientBookings(
   patientId: string
 ): Promise<PatientAppointment[]> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/booking/my?patientId=${encodeURIComponent(patientId)}`
+  const res = await authFetch(
+    `${API_BASE}/api/v1/booking/my?patientId=${encodeURIComponent(patientId)}`,
+    { cache: "no-store" }
   );
   const json = await res.json();
   if (!res.ok || !json?.success || !Array.isArray(json.data)) return [];
@@ -95,8 +97,9 @@ export async function fetchPatientBookings(
 export async function fetchPatientPayments(
   patientId: string
 ): Promise<PatientPayment[]> {
-  const res = await fetch(
-    `${API_BASE}/api/v1/payment/my?patientId=${encodeURIComponent(patientId)}`
+  const res = await authFetch(
+    `${API_BASE}/api/v1/payment/my?patientId=${encodeURIComponent(patientId)}`,
+    { cache: "no-store" }
   );
   const json = await res.json();
   if (!res.ok || !json?.success || !Array.isArray(json.data)) return [];

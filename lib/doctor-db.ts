@@ -85,6 +85,42 @@ function mapBookingStatus(doc: Record<string, unknown>): AppointmentStatus {
   return "waiting";
 }
 
+/**
+ * Returns the booking IDs that have a successful payment record for this
+ * doctor. Unpaid bookings (created by clicking "Book Appointment" but never
+ * paid) have no entry in the `payment` collection and are therefore excluded
+ * from every doctor dashboard statistic and patient list.
+ */
+async function getPaidBookingObjectIds(
+  doctorId: string
+): Promise<ObjectId[]> {
+  const db = await getDb();
+  const paymentDocs = await db
+    .collection("payment")
+    .find({
+      doctorId,
+      paymentStatus: "paid",
+      patientId: { $ne: doctorId },
+    })
+    .project<{ bookingId?: unknown }>({ bookingId: 1 })
+    .toArray();
+
+  const ids = new Map<string, ObjectId>();
+  for (const payment of paymentDocs) {
+    const raw = payment.bookingId;
+    const id =
+      raw instanceof ObjectId
+        ? raw.toHexString()
+        : typeof raw === "string"
+          ? raw
+          : "";
+    if (id && ObjectId.isValid(id)) {
+      ids.set(id, new ObjectId(id));
+    }
+  }
+  return [...ids.values()];
+}
+
 export async function getDoctorOverviewStats(
   doctorId: string
 ): Promise<DoctorOverviewStats> {
@@ -98,10 +134,14 @@ export async function getDoctorOverviewStats(
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
+  const paidBookingIds = await getPaidBookingObjectIds(doctorId);
+
   const [bookings, monthlyPayments, reviews] = await Promise.all([
     bookingsCol
       .find({
+        _id: { $in: paidBookingIds },
         doctorId,
+        paymentStatus: "paid",
         bookingStatus: { $ne: "expired" },
       })
       .toArray(),
@@ -167,22 +207,8 @@ export async function getDoctorPatients(
 ): Promise<DoctorPatientQueueItem[]> {
   const db = await getDb();
   const bookingsCol = db.collection("booking");
-  const paymentsCol = db.collection("payment");
 
-  const paidPayments = await paymentsCol
-    .find({
-      doctorId,
-      paymentStatus: "paid",
-      patientId: { $ne: doctorId },
-    })
-    .project({ bookingId: 1 })
-    .toArray();
-
-  const paidBookingIds = paidPayments
-    .map((p) => String(p.bookingId ?? ""))
-    .filter((id) => ObjectId.isValid(id))
-    .map((id) => new ObjectId(id));
-
+  const paidBookingIds = await getPaidBookingObjectIds(doctorId);
   if (paidBookingIds.length === 0) {
     return [];
   }
@@ -191,7 +217,7 @@ export async function getDoctorPatients(
     .find({
       _id: { $in: paidBookingIds },
       doctorId,
-      patientId: { $ne: doctorId },
+      paymentStatus: "paid",
       bookingStatus: { $ne: "expired" },
     })
     .sort({ appointmentDate: -1, startTime: 1, createdAt: -1 })
@@ -259,10 +285,14 @@ export async function getDoctorAnalytics(
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);
 
+  const paidBookingIds = await getPaidBookingObjectIds(doctorId);
+
   const [bookings, payments] = await Promise.all([
     bookingsCol
       .find({
+        _id: { $in: paidBookingIds },
         doctorId,
+        paymentStatus: "paid",
         bookingStatus: { $ne: "expired" },
       })
       .toArray(),

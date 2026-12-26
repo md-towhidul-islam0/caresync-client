@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToastViewport, useToast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/api-client";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -270,7 +271,7 @@ export function DoctorSchedulesSection({
     try {
       const apiBase =
         process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-      const res = await fetch(`${apiBase}/api/v1/booking`, {
+      const res = await authFetch(`${apiBase}/api/v1/booking`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { authClient } from "@/lib/auth-client";
+import { clearApiToken } from "@/lib/api-client";
 
 interface AdminShellProps {
   children: React.ReactNode;
@@ -44,6 +45,7 @@ export function AdminShell({ children, adminUser }: AdminShellProps) {
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
+      clearApiToken();
       await authClient.signOut();
       router.push("/sign-in");
       router.refresh();

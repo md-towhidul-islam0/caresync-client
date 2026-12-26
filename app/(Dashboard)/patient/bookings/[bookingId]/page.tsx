@@ -25,6 +25,7 @@ import {
   PaymentMethod,
 } from "@/lib/payments";
 import { cn } from "@/lib/utils";
+import { authFetch } from "@/lib/api-client";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -71,7 +72,7 @@ export default function BookingDetailsPage() {
   const fetchBooking = useCallback(async () => {
     if (!bookingId) return;
     try {
-      const res = await fetch(`${API_BASE}/api/v1/booking/${bookingId}`, {
+      const res = await authFetch(`${API_BASE}/api/v1/booking/${bookingId}`, {
         credentials: "include",
       });
       const json = await res.json();

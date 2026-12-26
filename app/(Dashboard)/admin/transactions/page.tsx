@@ -8,6 +8,7 @@ import {
   type PaymentStatus,
 } from "@/data/admin";
 import { API_BASE } from "@/lib/patient-api";
+import { authFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -22,7 +23,7 @@ export default function AdminTransactionsPage() {
     const controller = new AbortController();
     async function loadTransactions() {
       try {
-        const res = await fetch(`${API_BASE}/api/v1/admin/transactions`, {
+        const res = await authFetch(`${API_BASE}/api/v1/admin/transactions`, {
           signal: controller.signal,
         });
         const json = await res.json();

@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { authClient } from "@/lib/auth-client";
+import { clearApiToken } from "@/lib/api-client";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -76,6 +77,7 @@ export function AppSidebar() {
       : "Admin Console";
 
   const handleSignOut = async () => {
+    clearApiToken();
     await authClient.signOut();
     router.push("/sign-in");
     router.refresh();
